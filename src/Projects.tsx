@@ -39,7 +39,7 @@ function Details({ project }: { project: Project }) {
         </section>
       ))}
       <section>
-        <h3>{project.slug === 'threatlens' ? 'Next step' : 'Trade-off'}</h3>
+        <h3>{project.slug === 'threatlens' ? 'Next step' : project.slug === 'nse' ? 'Where the replay differs' : 'Trade-off'}</h3>
         <p>{project.tradeoff}</p>
       </section>
       <section>
@@ -189,8 +189,8 @@ export function Projects({ night }: { night: boolean }) {
         <h2>Currently building</h2>
         <div>
           <h3>ThreatLens</h3>
-          <p>My team is comparing graph retrieval with vector search for threat intelligence questions that draw on multiple sources. I built the data import tools and metrics for ranking, retrieval quality and citation coverage.</p>
-          <p>Next, we’ll evaluate both approaches against the same held-out questions.</p>
+          <p>Can a search system find better evidence by following links between records? My team is comparing graph retrieval with vector search on questions that require several sources.</p>
+          <p>I built data import tools and evaluation metrics. Next, we’ll test both approaches on examples we set aside before building the retrieval pipeline.</p>
           <div className="links"><a href="https://github.com/Shane07p/ThreatLens">Follow the project <Icon name="arrow" /></a></div>
         </div>
       </section>
