@@ -1,0 +1,47 @@
+name: Refresh portfolio activity
+
+on:
+  schedule:
+    # 05:47, 11:47, 17:47 and 23:47 in India.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfolio-activity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test
+      - run: npm run refresh
+      # Validate exactly the fetched snapshot without running prebuild a second time.
+      - run: npm --ignore-scripts run build
+      - name: Save changed activity
+        run: |
+          git add -- src/activity.json
+          if git diff --cached --quiet; then
+            echo "Activity is unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh portfolio activity"
+          git push origin HEAD:main
+      # Preserve healthy feeds before flagging any persistent outages.
+      - name: Check source dates
+        run: node scripts/check-activity.mjs

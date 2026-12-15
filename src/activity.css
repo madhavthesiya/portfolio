@@ -1,0 +1,103 @@
+.ratings { display: grid; grid-template-columns: minmax(310px,34%) 1fr; gap: 5%; }
+.platforms { display: grid; gap: 6px; }
+.platforms button {
+  text-align: left;
+  padding: 18px;
+  border-radius: 12px;
+  font-size: 19px;
+  letter-spacing: -.03em;
+  font-weight: 660;
+  gap: 16px;
+}
+#programming { position: relative; }
+.platform-anchor { position: absolute; top: 0; scroll-margin-top: 70px; }
+.platforms strong { margin-left: auto; font-size: 23px; }
+.platforms small { display: block; font-size: 14px; font-weight: 500; margin-top: 3px; letter-spacing: 0; }
+.platforms button:hover { color: var(--accent); }
+.platforms button[aria-pressed=true] { color: var(--accent); background: var(--wash); }
+[data-theme=night] .platforms img { filter: invert(1); }
+.history { align-self: center; min-width: 0; }
+.history-top, .gh-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.plot { display: flex; gap: 12px; margin: 32px 8px 28px 0; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; line-height: 1px; font-size: 13px; color: var(--text); }
+.graph { height: 180px; flex: 1; position: relative; border-block: 1px solid var(--line); color: var(--accent); }
+.graph::before { content: ''; position: absolute; top: 50%; width: 100%; border-top: 1px dashed var(--line); }
+.graph svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.graph i { position: absolute; width: 14px; height: 14px; transform: translate(-50%,-50%); border-radius: 50%; background: currentColor; border: 2px solid var(--paper); }
+.graph input { position: absolute; margin: 0; width: calc(100% + 16px); left: -8px; height: 100%; opacity: 0; cursor: crosshair; }
+.graph:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 8px; }
+.contest { display: flex; align-items: center; gap: 18px; min-height: 65px; font-weight: 650; }
+.contest strong, .placements strong, .github-stats strong { color: var(--accent); font-size: 32px; letter-spacing: -.045em; display: block; }
+.contest p, .placements p { font-weight: 450; font-size: 15px; }
+.history time { white-space: nowrap; }
+.small { margin-top: 9px; font-size: 14px; }
+.placements { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; padding: 30px 0; margin-top: 36px; border-top: 1px solid var(--line); font-weight: 650; }
+.placements strong { margin-bottom: 5px; color: var(--ink); }
+.playground { background: var(--wash); padding: 18px 24px; border-radius: 12px; scroll-margin-top: 90px; }
+.playground summary { cursor: pointer; font-size: 18px; font-weight: 680; letter-spacing: -.025em; }
+.playground p { margin: 14px 0; }
+.sequence { display: grid; grid-template-columns: repeat(11,1fr); position: relative; margin-top: 52px; }
+.sequence button { height: 46px; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; font-weight: 650; }
+.sequence button:hover { color: var(--accent); }
+.sequence button[aria-pressed=true] { background: var(--accent); color: var(--paper); }
+.sequence img { position: absolute; top: -36px; transform: translateX(-50%); transition: left .22s; }
+.sequence .excluded { text-decoration: line-through; color: var(--text); background: var(--line); }
+.playground .primary { padding: 10px 15px; border-radius: 8px; font-weight: 600; }
+.github-stats { margin: 35px 0 24px; display: grid; grid-template-columns: repeat(4,1fr); color: var(--text); gap: 14px; }
+.calendar { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7,1fr); gap: clamp(1px,.26vw,4px); }
+.calendar i, .key i { background: var(--wash); aspect-ratio: 1; border-radius: 15%; }
+i[data-level="1"] { background: #aed8ff; }
+i[data-level="2"] { background: #64b0ff; }
+i[data-level="3"] { background: #2e79e9; }
+i[data-level="4"] { background: #1642ac; }
+[data-theme=night] #practice {
+  --level-1: #604329;
+  --level-2: #a76933;
+  --level-3: #df984d;
+  --level-4: #ffcf87;
+}
+[data-theme=night] #github {
+  --level-1: #34513f;
+  --level-2: #517e5b;
+  --level-3: #78aa78;
+  --level-4: #b3db99;
+}
+[data-theme=night] i[data-level="1"] { background: var(--level-1); }
+[data-theme=night] i[data-level="2"] { background: var(--level-2); }
+[data-theme=night] i[data-level="3"] { background: var(--level-3); }
+[data-theme=night] i[data-level="4"] { background: var(--level-4); }
+.key, .dates { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.key i { width: 12px; }
+.gh-details { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; margin-top: 36px; }
+.gh-details h3 { margin-bottom: 14px; font-size: 22px; }
+.gh-details a { overflow-wrap: anywhere; }
+.gh-details p { margin-top: 8px; }
+.gh-details p span { color: var(--ink); font-weight: 600; }
+@media (max-width: 960px) {
+  .ratings { grid-template-columns: 1fr; gap: 27px; }
+  .platforms { grid-template-columns: 1fr 1fr; }
+  .gh-details { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 700px) {
+  .platforms button { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding: 10px; font-size: 15px; }
+  .platforms img { width: 20px; height: 20px; }
+  .platforms strong { margin-left: 0; grid-column: 1/-1; }
+  .platforms small { font-size: 12px; }
+  .platforms button > span { display: contents; }
+  .platforms small { grid-column: 1/-1; order: 1; }
+  .history-top h3 { font-size: 19px; }
+  .history-top .text-link { font-size: 14px; }
+  .graph { height: 138px; }
+  .placements { grid-template-columns: 1fr; gap: 16px; margin-top: 22px; padding: 20px 0; }
+  .placements > div { display: grid; grid-template-columns: 85px 1fr; align-items: center; }
+  .placements strong { grid-row: span 2; font-size: 28px; }
+  .github-stats { grid-template-columns: 1fr 1fr; margin-top: 18px; }
+  .playground { padding: 16px 10px; }
+  .sequence button { font-size: 13px; height: 38px; }
+  .dates { align-items: start; flex-direction: column; }
+  .small { font-size: 13px; }
+}
+@media (max-width: 350px) {
+  .playground { padding-inline: 5px; }
+  .platforms button { padding: 7px; }
+}
