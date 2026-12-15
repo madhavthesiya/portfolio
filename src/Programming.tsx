@@ -5,10 +5,10 @@ import activity from './activity.json'
 import './activity.css'
 
 export const platforms = [
-  { key: 'codeforces', name: 'Codeforces', best: 'Expert', url: 'https://codeforces.com/profile/madhavthesiya' },
-  { key: 'leetcode', name: 'LeetCode', best: 'Knight', url: 'https://leetcode.com/u/madhavthesiya/' },
-  { key: 'codechef', name: 'CodeChef', best: '4 stars', url: 'https://www.codechef.com/users/madhav_thesiya' },
-  { key: 'atcoder', name: 'AtCoder', best: '6 Kyu', url: 'https://atcoder.jp/users/madhavthesiya' },
+  { key: 'codeforces', name: 'Codeforces', url: 'https://codeforces.com/profile/madhavthesiya' },
+  { key: 'leetcode', name: 'LeetCode', url: 'https://leetcode.com/u/madhavthesiya/' },
+  { key: 'codechef', name: 'CodeChef', url: 'https://www.codechef.com/users/madhav_thesiya' },
+  { key: 'atcoder', name: 'AtCoder', url: 'https://atcoder.jp/users/madhavthesiya' },
 ] as const
 type Platform = typeof platforms[number]
 
@@ -37,6 +37,7 @@ function RatingChart({ platform }: { platform: Platform }) {
       </div>
       {platform.key === 'codeforces' && <p className="small">Best standing · Top 750 in India</p>}
       {platform.key === 'leetcode' && <p className="small">Best standing · Top 1.9% worldwide</p>}
+      {platform.key === 'codechef' && <p className="small">Reached 4 stars at 1829</p>}
       <div className="plot">
         <div className="axis" aria-hidden="true"><span>{max}</span><span>{(max+min)/2}</span><span>{min}</span></div>
         <div className="graph">
@@ -86,13 +87,17 @@ export function Programming() {
         <div className="platforms" role="group" aria-label="Contest platform">
           {platforms.map(item => {
             const { values } = activity[item.key]
+            const current = values.at(-1)!.rating
+            const title = activity[`${item.key}Title`].values
             return <button key={item.key} aria-pressed={item === platform} onClick={() => {
               setPlatform(item)
               history.replaceState(history.state, '', '#' + item.key)
             }}>
               <img width="28" height="28" alt="" loading="lazy" src={'/icons/' + item.key + (item.key === 'atcoder' ? '.png' : '.svg')} />
-              <span>{item.name}<small>Peak {Math.max(...values.map(r => r.rating))} · {item.best}</small></span>
-              <strong><span className="sr-only">Current rating </span>{values.at(-1)!.rating}</strong>
+              <span>{item.name}<small>Peak {Math.max(...values.map(r => r.rating))}</small></span>
+              <strong><span className="sr-only">Current rating </span>{current}
+                {title.rating === current && <small> {title.name}</small>}
+              </strong>
             </button>
           })}
         </div>

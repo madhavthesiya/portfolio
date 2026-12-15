@@ -11,7 +11,7 @@
 }
 #programming { position: relative; }
 .platform-anchor { position: absolute; top: 0; scroll-margin-top: 70px; }
-.platforms strong { margin-left: auto; font-size: 23px; }
+.platforms strong { margin-left: auto; font-size: 23px; text-align: right; }
 .platforms small { display: block; font-size: 14px; font-weight: 500; margin-top: 3px; letter-spacing: 0; }
 .platforms button:hover { color: var(--accent); }
 .platforms button[aria-pressed=true] { color: var(--accent); background: var(--wash); }
@@ -81,7 +81,8 @@ i[data-level="4"] { background: #1642ac; }
 @media (max-width: 700px) {
   .platforms button { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding: 10px; font-size: 15px; }
   .platforms img { width: 20px; height: 20px; }
-  .platforms strong { margin-left: 0; grid-column: 1/-1; }
+  .platforms strong { margin-left: 0; grid-column: 1/-1; text-align: left; }
+  .platforms strong small { display: inline; margin-left: 4px; }
   .platforms small { font-size: 12px; }
   .platforms button > span { display: contents; }
   .platforms small { grid-column: 1/-1; order: 1; }

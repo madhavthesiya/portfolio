@@ -9,7 +9,6 @@ const data = JSON.parse(await readFile(path, 'utf8'))
 const today = new Date().toISOString().slice(0, 10)
 const user = 'madhavthesiya'
 
-
 async function request(url, options) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -33,6 +32,43 @@ async function codeforces() {
   const response = await request('https://codeforces.com/api/user.rating?handle=' + user)
   return (await response.json()).result.map(r =>
     entry(r.ratingUpdateTimeSeconds * 1000, r.contestName, r.newRating, r.rank))
+}
+
+// A profile can lag its contest history. Keep the rating each title was observed at.
+function title(rating, name) {
+  if (!name || !Number.isFinite(Number(rating))) throw new Error('Missing profile title or rating')
+  return { rating: Math.round(rating), name }
+}
+
+async function codeforcesTitle() {
+  // Space out requests to the Codeforces API.
+  await wait(6000)
+  const response = await request('https://codeforces.com/api/user.info?handles=' + user)
+  const [info] = (await response.json()).result
+  return title(info.rating, info.rank.replace(/\b\w/g, letter => letter.toUpperCase()))
+}
+
+async function atcoderTitle() {
+  const html = await (await request('https://atcoder.jp/users/' + user + '?lang=en')).text()
+  const rank = html.match(/<h3>\s*<b>(\d+ (?:Kyu|Dan))<\/b>/i)?.[1]
+  return title(html.match(/>Rating<\/th><td>.*?<span [^>]+>(\d+)<\/span>/)?.[1], rank)
+}
+
+async function codechefTitle() {
+  const html = await profile()
+  const rating = html.match(/class="rating-number">\s*(\d+)/)?.[1]
+  const stars = html.match(/class="rating-star">([\s\S]*?)<\/div>/)?.[1].match(/&#9733;|★/g)?.length
+  return title(rating, stars && stars + (stars === 1 ? ' star' : ' stars'))
+}
+
+async function leetcodeTitle() {
+  const query = 'query Title($user: String!) { userContestRanking(username: $user) { rating badge { name } } }'
+  const response = await request('https://leetcode.com/graphql', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables: { user } }),
+  })
+  const ranking = (await response.json()).data.userContestRanking
+  return title(ranking.rating, ranking.badge === null ? 'Rated' : ranking.badge.name)
 }
 
 async function atcoder() {
@@ -83,6 +119,7 @@ function warn(key, error) {
 
 const sources = {
   codeforces, leetcode, atcoder, codechef, calendar,
+  codeforcesTitle, leetcodeTitle, atcoderTitle, codechefTitle,
   account: () => account(AbortSignal.timeout(13000)),
   practice: () => practice({ request, user, profile, today, previous: data.practice, warn }),
 }

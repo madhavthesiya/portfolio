@@ -1018,5 +1018,33 @@
         }
       }
     }
+  },
+  "atcoderTitle": {
+    "date": "2026-12-15",
+    "values": {
+      "rating": 838,
+      "name": "6 Kyu"
+    }
+  },
+  "leetcodeTitle": {
+    "date": "2026-12-15",
+    "values": {
+      "rating": 2051,
+      "name": "Knight"
+    }
+  },
+  "codechefTitle": {
+    "date": "2026-12-15",
+    "values": {
+      "rating": 1754,
+      "name": "3 stars"
+    }
+  },
+  "codeforcesTitle": {
+    "date": "2026-12-15",
+    "values": {
+      "rating": 1633,
+      "name": "Expert"
+    }
   }
 }
