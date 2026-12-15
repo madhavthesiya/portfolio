@@ -49,6 +49,9 @@ function RatingChart({ platform }: { platform: Platform }) {
           <input type="range" min={0} max={last} value={index} aria-label={platform.name + ' contest history'}
             aria-valuetext={contest.name + ', rating ' + contest.rating + rank}
             onChange={e => setIndex(e.target.valueAsNumber)}
+            onPointerLeave={e => {
+              if (e.pointerType === 'mouse' && document.activeElement !== e.currentTarget) setIndex(last)
+            }}
             onPointerMove={e => {
               if (e.pointerType !== 'mouse') return
               const rect = e.currentTarget.parentElement!.getBoundingClientRect()
@@ -137,7 +140,7 @@ function Playground() {
         guess < target ? guess + ' is below ' + target + '. Search to the right.' :
         guess + ' is above ' + target + '. Search to the left.'}</p>
       <button className="primary" onClick={() => {
-        if (found) reset()
+        if (found) { setTarget(45); reset() }
         else setBounds(guess < target ? [mid + 1, high] : [low, mid - 1])
       }}>{found ? 'Start over' : 'Next step'}</button>
     </details>

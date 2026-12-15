@@ -16,6 +16,7 @@ const items = [
   ...platforms.map(item => ({ label: item.name + ' ratings', href: (study ? '/#' : '#') + item.key, tags: 'contest history' })),
   ...projects.map(project => ({ label: project.title, href: projectUrl(project), tags: project.tools.join(' ') })),
   { label: 'Résumé', href: profile.resume, tags: 'resume cv' },
+  { label: 'Download résumé', href: profile.download, tags: 'download resume pdf cv' },
 ]
 
 export function QuickJump() {
@@ -45,14 +46,14 @@ export function QuickJump() {
         onKeyDown={e => {
           const targets = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('input, a'))
           const index = targets.indexOf(e.target as HTMLElement)
-          if (index === 0 && e.key === 'Enter') targets[1]?.click()
+          if (index === 0 && e.key === 'Enter' && !e.nativeEvent.isComposing) targets[1]?.click()
           if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
           e.preventDefault()
           const next = index + (e.key === 'ArrowDown' ? 1 : -1)
           targets[(next + targets.length) % targets.length].focus()
         }}>
         <div className="dialog-header">
-          <input aria-label="Search sections, projects or tools" placeholder="Search sections, projects or tools…"
+          <input autoComplete="off" name="search" aria-label="Search sections, projects or tools" placeholder="Search portfolio…"
             value={query} onChange={e => setQuery(e.target.value)} />
           <button aria-label="Close search" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
         </div>

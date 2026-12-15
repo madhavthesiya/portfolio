@@ -6,11 +6,13 @@ import { Benchmarks } from './Benchmarks'
 import './projects.css'
 
 const categories = ['All', 'Systems', 'Backend', 'Databases', 'Applied AI', 'Developer tools']
-const studySlug = new URLSearchParams(location.search).get('project')
-export const study = projects.find(p => p.cover && p.slug === studySlug)
+const studies = projects.filter(project => project.cover)
+const studySlug = location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]
+  ?? new URLSearchParams(location.search).get('project')
+export const study = studies.find(p => p.slug === studySlug)
 
 export function projectUrl(project: Project) {
-  return project.cover ? '/?project=' + project.slug : '/#project/' + project.slug
+  return project.cover ? '/projects/' + project.slug + '/' : '/#project/' + project.slug
 }
 
 function ProjectLinks({ project }: { project: Project }) {
@@ -36,15 +38,20 @@ function Details({ project }: { project: Project }) {
           <p>{section.text}</p>
         </section>
       ))}
-      <h3>{project.slug === 'threatlens' ? 'Next step' : 'Trade-off'}</h3>
-      <p>{project.tradeoff}</p>
-      <h3>Tools and concepts</h3>
-      <p>{project.tools.join(' · ')}</p>
+      <section>
+        <h3>{project.slug === 'threatlens' ? 'Next step' : 'Trade-off'}</h3>
+        <p>{project.tradeoff}</p>
+      </section>
+      <section>
+        <h3>Tools and concepts</h3>
+        <p>{project.tools.join(' · ')}</p>
+      </section>
     </>
   )
 }
 
 export function StudyPage({ project, night }: { project: Project; night: boolean }) {
+  const next = studies[(studies.indexOf(project) + 1) % studies.length]
   useEffect(() => {
     document.title = project.title + ' — Madhav Thesiya'
     document.querySelector('meta[name="description"]')?.setAttribute('content', project.summary)
@@ -58,7 +65,7 @@ export function StudyPage({ project, night }: { project: Project; night: boolean
           <p>{project.summary}</p>
           <ProjectLinks project={project} />
         </div>
-        <img src={project.cover?.[night ? 'night' : 'day']} width="884" height="440" alt="" />
+        <img src={project.cover?.[night ? 'night' : 'day']} width="884" height="440" fetchPriority="high" alt="" />
       </div>
       <section aria-label="Implementation">
         <h2>Engineering decisions</h2>
@@ -68,6 +75,9 @@ export function StudyPage({ project, night }: { project: Project; night: boolean
         <h2>Under the hood</h2>
         <Benchmarks slug={project.slug} />
       </section>
+      <a className="next-study" href={projectUrl(next)}>
+        <span>Next project</span><strong>{next.title}</strong><Icon name="arrow" />
+      </a>
     </main>
   )
 }
@@ -179,7 +189,7 @@ export function Projects({ night }: { night: boolean }) {
         <h2>Currently building</h2>
         <div>
           <h3>ThreatLens</h3>
-          <p>I’m working with a team to compare graph retrieval with vector search on questions that need evidence from multiple sources. I built data import tools and measures for ranking, retrieval quality and citation coverage.</p>
+          <p>My team is comparing graph retrieval with vector search for threat intelligence questions that draw on multiple sources. I built the data import tools and metrics for ranking, retrieval quality and citation coverage.</p>
           <p>Next, we’ll evaluate both approaches against the same held-out questions.</p>
           <div className="links"><a href="https://github.com/Shane07p/ThreatLens">Follow the project <Icon name="arrow" /></a></div>
         </div>

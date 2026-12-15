@@ -18,28 +18,49 @@ const navigation = [
 ]
 
 function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void }) {
-  const [active, setActive] = useState('home')
+  const [active, setActive] = useState(study ? 'projects' : 'home')
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    if (study) { setActive('projects'); return }
-    const sections = navigation.map(([id]) => document.getElementById(id)).filter(el => el !== null)
+    if (study) return
+    const sections = navigation.map(([id]) => document.getElementById(id)).filter(el => el !== null).reverse()
     function trackSection() {
       const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-      const visible = sections.filter(el => el.getBoundingClientRect().top <= 140)
-      setActive(atBottom ? 'contact' : visible.at(-1)?.id ?? 'home')
+      const visible = sections.find(el => el.getBoundingClientRect().top <= 164)
+      setActive(atBottom ? 'contact' : visible?.id ?? 'home')
       setScrolled(scrollY > 35)
     }
     trackSection()
     window.addEventListener('scroll', trackSection, {passive: true})
-    return () => window.removeEventListener('scroll', trackSection)
+    window.addEventListener('resize', trackSection)
+    return () => {
+      window.removeEventListener('scroll', trackSection)
+      window.removeEventListener('resize', trackSection)
+    }
   }, [])
   const [open, setOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
+  const header = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false)
+    }
+    const close = () => setOpen(false)
+    const desktop = matchMedia('(min-width: 961px)')
+    desktop.addEventListener('change', close)
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [open])
   const scene = night ? 'night' : 'day'
 
   return (
     <>
-      <header className={scrolled ? "scrolled" : ""} onBlur={event => {
+      <header ref={header} className={scrolled ? "scrolled" : ""} onFocus={event => {
+        if (event.target.closest('.finder, .jump')) setOpen(false)
+      }} onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }} onKeyDown={event => {
         if (event.key === 'Escape' && open) {
@@ -63,16 +84,17 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
         </nav>
         <QuickJump />
         <button className="theme" aria-label="Night mode" aria-pressed={night}
-          title={night ? 'Switch to day' : 'Switch to night'} onClick={changeTheme}>
+          title={night ? 'Switch to day' : 'Switch to night'} onClick={() => { setOpen(false); changeTheme() }}>
           <Icon name={night ? 'sun' : 'moon'} />
         </button>
         </div>
       </header>
     {!study && <div id="home" className="hero">
-      <img className="landscape" width="1942" height="809" alt="" fetchPriority="high"
-        src={`/art/${scene}.webp`}
-        srcSet={`/art/${scene}-small.webp 1080w, /art/${scene}.webp 1942w`}
-        sizes="(max-width: 760px) 860px, 100vw" />
+      <picture>
+        <source media="(max-width: 760px)" srcSet={`/art/${scene}-small.webp`} />
+        <img className="landscape" width="1942" height="809" alt="" fetchPriority="high"
+          src={`/art/${scene}.webp`} />
+      </picture>
       <div className="intro wrap">
         <a href="#contact" className="availability">Open to Summer 2027 internships</a>
         <h1>Hi, I’m Madhav<span className="cursor" aria-hidden="true" /></h1>

@@ -55,6 +55,25 @@ select {
 .study > section:first-of-type { padding-bottom: 32px; }
 .study > section:first-of-type p { max-width: 70ch; font-size: 18px; }
 .study h3 { font-size: 24px; margin: 30px 0 12px; }
+.study > section > section { padding: 24px 0; border-top: 1px solid var(--line); }
+.study > section > section h3 { margin-top: 0; }
+.study > section > section p { text-wrap: pretty; }
+.next-study {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 48px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.next-study span { margin-right: auto; color: var(--text); font-weight: 550; }
+.next-study strong { font-size: clamp(20px, 2vw, 30px); letter-spacing: -.04em; }
+.next-study:hover, .next-study svg { color: var(--accent); }
+@media (min-width: 901px) {
+  .study > section > section { display: grid; grid-template-columns: 29% 1fr; gap: 5%; padding: 32px 0; }
+  .study > section > section h3 { margin: 2px 0 0; }
+}
 .study .bench h3 { margin: 0; }
 .flow { display: grid; grid-template-columns: repeat(4,1fr); gap: 34px; list-style: none; padding: 0; margin: 18px 0 32px; }
 .flow li {
@@ -78,7 +97,9 @@ dialog .flow li:last-child::after { content: none; }
 .skills-layout { display: grid; grid-template-columns: 1.8fr 1fr; gap: 6%; align-items: start; }
 .tools > div { padding: 12px 0; display: grid; grid-template-columns: 145px 1fr; align-items: baseline; }
 .tools > div + div, .matches a + a { border-top: 1px solid var(--line); }
-.tools button, .tools span { display: inline-block; padding: 6px 10px; }
+.tools button, .tools span { display: inline-block; padding: 8px 10px; }
+.tools button:focus-visible { outline-offset: -2px; }
+.tools button[aria-pressed=true]:focus-visible { outline-color: var(--paper); }
 .tools button { color: var(--accent); font-weight: 570; border-radius: 6px; }
 .tools button:hover { text-decoration: underline; }
 [data-theme="night"] .tools button[aria-pressed=false] { color: var(--ink); }
@@ -99,6 +120,12 @@ dialog .flow li:last-child::after { content: none; }
 @media (max-width: 700px) {
   .study-top { grid-template-columns: 1fr; gap: 25px; padding: 26px 0; }
   .study { padding: 98px 0 38px; }
+  .next-study { margin-top: 30px; padding-top: 24px; }
+  .next-study span { width: 100%; font-size: 14px; }
+  .study > section:first-of-type { padding-bottom: 0; }
+  .study > section { padding-top: 32px; }
+  .study h3 { font-size: 21px; }
+  .study > section > section { padding-block: 20px; }
   .flow { grid-template-columns: 1fr; gap: 25px; }
   .flow li { padding: 12px; }
   .flow li::after { content: '↓'; left: auto; top: 100%; font-size: 17px; }
@@ -108,5 +135,7 @@ dialog .flow li:last-child::after { content: none; }
   .bench select { margin-bottom: 25px; font-size: 14px; }
   .bar-chart { font-size: 14px; }
   .bench .switches button { font-size: 13px; padding: 10px 7px; }
+  .bench .switches { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .bench .switches button { padding-inline: 2px; }
   .study > section:first-of-type p { font-size: 16px; }
 }

@@ -5,20 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Madhav Thesiya’s engineering portfolio. Explore database and backend projects, measured systems performance, applied AI, programming contests and club leadership." />
     <meta name="theme-color" content="#e2f5ff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Madhav Thesiya" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/terminal.svg" type="image/svg+xml" />
     <link rel="preload" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>Madhav Thesiya — Software Engineering &amp; Competitive Programming</title>
     <script>
+      let scene = 'day'
       try {
         if (localStorage.getItem('portfolio:theme') === 'night') {
+          scene = 'night'
           document.documentElement.dataset.theme = 'night'
           document.querySelector('meta[name="theme-color"]').content = '#121212'
         }
       } catch {}
+      if (!location.pathname.startsWith('/projects/') && !new URLSearchParams(location.search).has('project')) {
+        const preload = document.createElement('link')
+        preload.rel = 'preload'
+        preload.as = 'image'
+        preload.fetchPriority = 'high'
+        preload.href = '/art/' + scene + (matchMedia('(max-width: 760px)').matches ? '-small' : '') + '.webp'
+        document.head.append(preload)
+      }
     </script>
   </head>
-  <body>
+  <body id="top">
     <div id="root"></div>
+    <noscript>Madhav Thesiya’s portfolio requires JavaScript. Contact <a href="mailto:madhavthesiya07@gmail.com">madhavthesiya07@gmail.com</a> or visit <a href="https://github.com/madhavthesiya">GitHub</a>.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

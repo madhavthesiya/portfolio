@@ -1,4 +1,55 @@
-import { defineConfig } from 'vite'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { profile, projects } from './src/content.ts'
 
-export default defineConfig({ plugins: [react()] })
+const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+
+// Write distinct HTML heads so link unfurlers do not need to execute JavaScript.
+export default defineConfig(({ mode }) => {
+  const { SITE_URL } = loadEnv(mode, process.cwd(), 'SITE_URL')
+  const origin = SITE_URL ? new URL(SITE_URL).origin : ''
+  return {
+    plugins: [react(), {
+      name: 'portfolio-metadata',
+      apply: 'build',
+      async writeBundle({ dir }) {
+        if (!dir) return
+        const template = await readFile(join(dir, 'index.html'), 'utf8')
+        const paths: string[] = []
+        const person = {
+          '@context': 'https://schema.org', '@type': 'Person', name: profile.name,
+          sameAs: profile.links.map(link => link.href), url: origin || undefined,
+        }
+        for (const project of [undefined, ...projects.filter(p => p.cover)]) {
+          const path = project ? '/projects/' + project.slug + '/' : '/'
+          const title = project ? escapeHtml(project.title + ' — ' + profile.name) : template.match(/<title>(.*?)<\/title>/)![1]
+          const description = project ? escapeHtml(project.summary) : template.match(/name="description" content="([^"]+)"/)![1]
+          const image = origin + (project?.cover?.day ?? '/portfolio-preview.jpg')
+          const tags = [
+            `<meta property="og:title" content="${title}" />`,
+            `<meta property="og:description" content="${description}" />`,
+            `<meta property="og:image" content="${image}" />`,
+            `<meta property="og:image:alt" content="${title}" />`,
+          ]
+          if (!project) tags.push(`<script type="application/ld+json">${JSON.stringify(person)}</script>`)
+          if (origin) {
+            tags.push(`<link rel="canonical" href="${origin + path}" />`, `<meta property="og:url" content="${origin + path}" />`)
+            paths.push(`<url><loc>${origin + path}</loc></url>`)
+          }
+          const html = template.replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+            .replace(/name="description" content="[^"]+"/, `name="description" content="${description}"`)
+            .replace('</head>', tags.join('\n    ') + '\n  </head>')
+          const target = join(dir, path)
+          await mkdir(target, { recursive: true })
+          await writeFile(join(target, 'index.html'), html)
+        }
+        if (origin) {
+          await writeFile(join(dir, 'sitemap.xml'), `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.join('')}</urlset>`)
+        }
+        await writeFile(join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\n' + (origin ? 'Sitemap: ' + origin + '/sitemap.xml\n' : ''))
+      },
+    }],
+  }
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { profile } from './content'
 import { Icon, Trophy } from './Icons'
 import activity from './activity.json'
@@ -52,14 +52,16 @@ export function About() {
   return (
     <section id="about" className="wrap bio-section">
       {portrait ? (
-        <img className="portrait" src={portrait} alt={profile.name} width="800" height="800" loading="lazy" />
+        <div className="portrait">
+          <img src={portrait} alt={profile.name} width="1200" height="1600" loading="lazy" decoding="async" />
+        </div>
       ) : (
         <div className="portrait initials" aria-hidden="true">MT</div>
       )}
-      <div>
+      <div className="bio-copy">
         <h2>About me</h2>
         <p>{profile.bio}</p>
-        <p>I split my time between programming contests and building systems. Two questions I’ve worked on recently are why a database query takes two seconds and why two load testers disagree.</p>
+        <p>Between programming contests, I build systems and test where they slow down. Recently I traced a two-second query to how we ranked service providers and looked into why two load testers disagreed.</p>
       </div>
       <div className="exploring">
         <h3>Currently exploring</h3>
@@ -147,12 +149,17 @@ export function Gallery() {
 export function Contact({ night }: { night: boolean }) {
   const [message, setMessage] = useState('')
   const address = profile.email
+  useEffect(() => {
+    if (!message) return
+    const timer = window.setTimeout(() => setMessage(''), 4000)
+    return () => clearTimeout(timer)
+  }, [message])
   async function copy() {
     try {
       await navigator.clipboard.writeText(address)
       setMessage('Copied')
     } catch {
-      setMessage('Select the email address to copy it manually.')
+      setMessage('Select the email to copy it manually.')
     }
   }
   return (
@@ -170,14 +177,15 @@ export function Contact({ night }: { night: boolean }) {
             <span role="status">{message}</span>
           </div>
           <div className="links">
-            {[...profile.links, {label: 'Résumé', href: profile.resume}].map(link =>
+            {profile.links.map(link =>
               <a key={link.href} href={link.href}>{link.label}<Icon name="arrow" /></a>)}
+            <a href={profile.download}>Download résumé <Icon name="down" /></a>
           </div>
         </div>
       </section>
       <footer className="wrap">
         <span>{profile.name}</span>
-        <a href={location.search.includes("project=") ? "#main" : "#home"}>Back to top <Icon name="up" /></a>
+        <a href="#top">Back to top <Icon name="up" /></a>
       </footer>
     </>
   )

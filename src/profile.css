@@ -124,7 +124,8 @@ header { position: fixed; inset: 0 0 auto; z-index: 10; }
 .email a:hover { text-decoration: underline; }
 .email button { border: 1px solid color-mix(in srgb, currentColor 41%, transparent); border-radius: 9px; width: 40px; height: 40px; }
 .email button:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
-.email span { position: absolute; top: 100%; left: 0; font-size: 14px; }
+.email span { position: absolute; top: calc(100% + 3px); left: 0; font-size: 14px; }
+#contact .links { gap: 8px 20px; margin-top: 30px; }
 #contact :focus-visible { outline-color: currentColor; }
 footer { border: none; }
 @media (max-width: 1100px) {
@@ -152,6 +153,11 @@ footer { border: none; }
 @media (min-width: 761px) and (max-width: 1100px) {
   .actions .social { background: var(--sky); height: 38px; }
   .social + .social { margin-left: -6px; }
+  #contact .cabin {
+    object-fit: cover;
+    object-position: right bottom;
+    mask-image: linear-gradient(to right, transparent 39%, #0002 52%, black 76%);
+  }
 }
 @media (max-width: 760px) {
   .availability { font-size: 13px; }
@@ -170,11 +176,20 @@ footer { border: none; }
   .email a { font-size: clamp(15px,4.6vw,22px); }
 }
 @media (max-width: 640px) {
-  #about { grid-template-columns: 1fr; }
+  #about { grid-template-columns: auto 1fr; align-items: center; gap: 16px 18px; }
+  #about .portrait { width: clamp(68px, 20vw, 96px); font-size: 34px; }
+  .bio-copy { display: contents; }
+  .bio-copy p { grid-column: 1 / -1; margin: 0; }
+  .exploring { margin-top: 8px; }
+  .exploring .text-link { margin-top: 12px; }
+  #contact .links { font-size: 15px; gap: 6px 14px; }
+}
+@media (max-width: 390px) {
+  #contact .links { font-size: 14px; gap: 6px 10px; }
 }
 @media (max-width: 374px) {
   .highlights svg { width: 21px; }
-  .highlights span { font-size: 11px; }
+  .highlights span { font-size: 12px; }
   .highlights a { gap: 6px; }
   .highlights a:nth-child(even) { padding-left: 8px; }
   .actions .social { width: 28px; }

@@ -12,19 +12,21 @@ export type Project = {
   demo?: string
 }
 
+const resumeId = '1mKPEDM6XPiRPFPnKwPCZdZzkkjHU4xbu'
 export const profile = {
   name: 'Madhav Thesiya',
   intro: 'I’m a software engineering student and competitive programmer building backend systems and applied AI tools.',
   email: 'madhavthesiya07@gmail.com',
-  resume: 'https://drive.google.com/file/d/1mKPEDM6XPiRPFPnKwPCZdZzkkjHU4xbu/view?usp=sharing',
+  resume: 'https://drive.google.com/file/d/' + resumeId + '/view?usp=sharing',
+  download: 'https://drive.usercontent.google.com/download?id=' + resumeId + '&export=download',
   links: [
     { label: 'GitHub', href: 'https://github.com/madhavthesiya' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/madhavthesiya' },
   ],
-  bio: 'I’m Madhav, an ICT student at Dhirubhai Ambani University (formerly DA-IICT), graduating in 2028.',
+  bio: 'I study Information and Communication Technology at Dhirubhai Ambani University (formerly DA-IICT). I graduate in 2028.',
   clubs: [
     { name: 'Programming Club', logo: '/icons/programming-club.jpg', role: 'Associate core member', dates: 'Aug 2025–present', text: 'I co-organized 10 contests, set and tested problems, and led a team of six building the club’s practice platform. I also helped run events for over 200 participants, mentored juniors and prepared assessments for over 250 students.' },
-    { name: 'Quant Club', logo: '/icons/quant-club.jpg', role: 'Founding core member', dates: 'Oct 2026–present', text: 'As a founding core member, I helped launch the club with an opening session for over 180 attendees and organized an alumni talk on careers in quantitative finance.' },
+    { name: 'Quant Club', logo: '/icons/quant-club.jpg', role: 'Founding core member', dates: 'Oct 2026–present', text: 'I helped launch the club with an opening session for over 180 attendees and organized an alumni talk on careers in quantitative finance.' },
   ],
 }
 
@@ -70,7 +72,7 @@ export const projects: Project[] = [
     tradeoff: 'The timings cover the matching engine only. The equity sample still contains differences from the exchange’s actual fills.',
     title: 'NSE Matching Engine',
     cover: { day: '/art/nse.webp', night: '/art/nse-night.webp' },
-    summary: 'A C++20 replica that reproduced all 344 official opening prices in the test dataset.',
+    summary: 'A C++20 matching engine that reproduced all 344 official opening prices in the test dataset.',
     sections: [
       { title: 'Reconstructing the market', text: 'I fed the engine order events and compared the fills it calculated with published trades. It matched all 1,384 derivatives trades and 98.55% of 15,313 equity trades in the sample.' },
       { title: 'Order book performance', text: 'An object pool, an open-addressed index and a sorted array of price levels brought processing time from 232.9 to 105.7 nanoseconds per event in the engine benchmark.' },
@@ -99,7 +101,7 @@ export const projects: Project[] = [
     flow: ['TCP connection', 'Session lookup', 'Resume offset', 'CRC check'],
     tradeoff: 'Checkpointing adds disk writes. CRC detects accidental corruption, and the prototype assumes a trusted network.',
     title: 'Resumable File Transfer',
-    summary: 'A C11 file transfer system that resumes interrupted downloads. Under injected faults, traffic fell from 498 MB to 24 MB.',
+    summary: 'A C11 file transfer system that resumes interrupted downloads. In a fault injection test, traffic fell from 498.4 MB to 24.4 MB.',
     sections: [
       { title: 'Resuming after a disconnect', text: 'Our team tracked transfer progress by session. The client writes a checkpoint to a temporary file and renames it atomically, so a crash leaves a complete record to resume from.' },
       { title: 'Testing across machines', text: 'I repeated 392 benchmark trials on three physical machines. Loopback tests had overstated the gain from one thread per client by 2.6× and understated the gain from parallel connections by 3.1×. Across 2.9 million transfers, the checksums matched every time.' },
@@ -128,7 +130,7 @@ export const projects: Project[] = [
     flow: ['Failed CI step', 'Docker replay', 'Patch checks', 'Verified commit'],
     tradeoff: 'A failure that cannot be reproduced locally needs manual investigation.',
     title: 'Adamant',
-    summary: 'An agent that repairs failing CI builds. I built checks to make sure a proposed fix really passes the failing step.',
+    summary: 'An agent that repairs failing CI builds. I built the checks that reproduce the failure and verify each proposed patch.',
     sections: [
       { title: 'Reproducing the failure', text: 'I made the agent rerun the failed workflow step in Docker before it proposes a patch. If the original failure doesn’t recur, the run stops before calling the model.' },
       { title: 'Checking the patch', text: 'I wrote a 15-rule policy to reject patches that bypass tests or weaken CI checks. The 32 policy tests include 11 legitimate edits that must still pass. The merge step checks that the commit being merged is the one that passed.' },

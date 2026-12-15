@@ -12,17 +12,27 @@ const months = Array.from(levels, (_, i) => new Date(Date.parse(start) + i * 864
   .flatMap((day, i) => day.getUTCDate() === 1 && i < levels.length - 14
     ? [{ label: month.format(day), column: 1 + Math.floor((offset + i) / 7) }] : [])
 const end = new Date(Date.parse(start) + (levels.length - 1) * 86400000).toISOString()
+const columns = Math.ceil((offset + levels.length) / 7)
+// One path per intensity keeps the static calendar to five shapes, including on theme changes.
+const paths = ['', '', '', '', '']
+for (let i = 0; i < levels.length; i++) {
+  const day = offset + i
+  const x = Math.floor(day / 7) * 12
+  const y = (day % 7) * 12
+  paths[Number(levels[i])] += `M${x + 1} ${y}h8q1 0 1 1v8q0 1-1 1h-8q-1 0-1-1v-8q0-1 1-1z`
+}
 const featured = projects.filter(p => ['kosh','aura','sevak'].includes(p.slug))
 
 function Calendar() {
   return (
     <>
-      <div className="months" aria-hidden="true" style={{ gridTemplateColumns: 'repeat(' + Math.ceil((offset + levels.length) / 7) + ',1fr)' }}>
+      <div className="months" aria-hidden="true" style={{ gridTemplateColumns: 'repeat(' + columns + ',1fr)' }}>
         {months.map(({ label, column }) => <span key={column} style={{ gridColumn: column }}>{label}</span>)}
       </div>
-      <div className="calendar" role="img" aria-label={total.toLocaleString('en-US') + ' GitHub contributions from ' + dateLabel(start) + ' to ' + dateLabel(end)}>
-        {Array.from(levels, (level, i) => <i key={i} data-level={level} style={i === 0 ? { gridRowStart: offset + 1 } : undefined} />)}
-      </div>
+      <svg className="calendar" viewBox={`0 0 ${columns * 12 - 2} 82`} role="img"
+        aria-label={total.toLocaleString('en-US') + ' GitHub contributions from ' + dateLabel(start) + ' to ' + dateLabel(end)}>
+        {paths.map((path, level) => <path key={level} d={path} fill={level ? 'var(--level-' + level + ')' : 'var(--wash)'} />)}
+      </svg>
       <div className="dates small">
         <p>{dateLabel(start)} – {dateLabel(end)}</p>
         <div className="key" aria-hidden="true">Less {[0,1,2,3,4].map(n => <i key={n} data-level={n} />)} More</div>
