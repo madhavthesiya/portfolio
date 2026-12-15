@@ -24,14 +24,15 @@ export default defineConfig(({ mode }) => {
         }
         for (const project of [undefined, ...projects.filter(p => p.cover)]) {
           const path = project ? '/projects/' + project.slug + '/' : '/'
-          const title = project ? escapeHtml(project.title + ' — ' + profile.name) : template.match(/<title>(.*?)<\/title>/)![1]
+          const title = escapeHtml(project ? project.title + ' - ' + profile.name : profile.name)
+          const socialTitle = project ? title : title + ' - Software Engineering &amp; Competitive Programming'
           const description = project ? escapeHtml(project.summary) : template.match(/name="description" content="([^"]+)"/)![1]
           const image = origin + (project?.cover?.day ?? '/portfolio-preview.jpg')
           const tags = [
-            `<meta property="og:title" content="${title}" />`,
+            `<meta property="og:title" content="${socialTitle}" />`,
             `<meta property="og:description" content="${description}" />`,
             `<meta property="og:image" content="${image}" />`,
-            `<meta property="og:image:alt" content="${title}" />`,
+            `<meta property="og:image:alt" content="${socialTitle}" />`,
           ]
           if (!project) tags.push(`<script type="application/ld+json">${JSON.stringify(person)}</script>`)
           if (origin) {

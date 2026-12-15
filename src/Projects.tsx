@@ -53,7 +53,7 @@ function Details({ project }: { project: Project }) {
 export function StudyPage({ project, night }: { project: Project; night: boolean }) {
   const next = studies[(studies.indexOf(project) + 1) % studies.length]
   useEffect(() => {
-    document.title = project.title + ' — Madhav Thesiya'
+    document.title = project.title + ' - Madhav Thesiya'
     document.querySelector('meta[name="description"]')?.setAttribute('content', project.summary)
   }, [project])
   return (
