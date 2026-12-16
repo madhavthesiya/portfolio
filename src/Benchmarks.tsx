@@ -11,41 +11,71 @@ const throughput = [
   { name: 'Valkey · I/O threads', rates: [314, 306, 278, 313] },
 ]
 
-const measurements = [
+const auraReports = 'blob/6cef4fa961904acc64dca744da2a232b4cf14c33/reports/advanced-ai/'
+const auraSources: Measurement['sources'] = [
+  ['First evaluation', auraReports + 'RELEASE_EVALUATION_REVIEW.md'],
+  ['Follow-up', auraReports + 'PUBLIC_PROGRAMME_RETRIEVAL_REVIEW.md'],
+]
+
+type Measurement = {
+  project: string
+  metric: string
+  unit: string
+  rows: { name: string; amount: number }[]
+  context: string
+  sources: [label: string, path: string][]
+  paired?: boolean
+  direction?: string
+}
+
+const measurements: Measurement[] = [
   {
-    project: 'sevak', metric: 'Provider ranking query', unit: 'ms', anchor: 'results',
-    rows: [{ name: 'Live ranking', amount: 2334 }, { name: 'Stored leaderboard', amount: 8 }],
-    context: 'Median of three database runs after warm-up. Both queries returned the same rows on 1,000,010 generated bookings.',
+    project: 'kosh', metric: 'GET throughput by core count', unit: 'GET/s',
+    rows: [],
+    context: 'Median of three interleaved rounds on a WSL2 laptop. Each core is an assigned virtual CPU. The test used 1,600 connections, pipeline depth 16 and 64-byte values.',
+    sources: [['Throughput experiment', 'blob/8dc706808020f49ffa4eab16b9ab9a297c1baeb1/bench/results/shard-per-core/README.md']],
   },
   {
-    project: 'shunyalink', metric: 'Redirect latency (p95)', unit: 'ms', anchor: 'redirects',
-    rows: [{ name: 'Before LinkGuard', amount: 53.1 }, { name: 'With LinkGuard', amount: 53.7 }],
-    context: 'Warm cache, 50 virtual users and three replicas on one laptop. Running both builds in both orders put the extra latency at 0.6 ms.',
-  },
-  {
-    project: 'aura', metric: 'Expected source found', unit: '%', anchor: 'whats-enforced',
-    rows: [{ name: 'First candidate', amount: 46 }, { name: 'Second candidate', amount: 75 }],
-    context: 'Of 180 turns, 165 had an expected source. The two versions returned it 76 and 123 times respectively. Answer accuracy still needs a separate evaluation.',
-  },
-  {
-    project: 'aura', metric: 'Repeat agreement', unit: '%', anchor: 'whats-enforced',
-    rows: [{ name: 'First candidate', amount: 80.14 }, { name: 'Second candidate', amount: 88.26 }],
-    context: 'Each of 60 questions was asked three times to check how consistently AURA responded. The second version still fell short of the original 90% target.',
-  },
-  {
-    project: 'programming-club', metric: 'First sync processing', unit: 's', anchor: 'first-sync-benchmark',
-    rows: [{ name: 'Per-solve writes', amount: 5.3 }, { name: 'Batched writes', amount: 0.39 }],
-    context: 'Median of five runs storing 1,500 accepted submissions with the problem catalog loaded. The test excludes Codeforces network time.',
-  },
-  {
-    project: 'nse', metric: 'Time per order event', unit: 'ns',
+    project: 'nse', metric: 'Engine replay time per event', unit: 'ns',
     rows: [{ name: 'Original order book', amount: 232.9 }, { name: 'Optimized order book', amount: 105.7 }],
-    context: 'Both versions replayed the same order stream on one pinned virtual CPU. These timings cover the matching engine alone.',
+    context: 'Median of five rounds on one pinned virtual CPU. Both builds replayed the 09:15:00 to 09:15:12 burst. Timing covers the matching engine alone and excludes networking.',
+    sources: [],
   },
   {
-    project: 'file-transfer', metric: 'Traffic under faults', unit: 'MB', anchor: 'restart-vs-resume',
+    project: 'shunyalink', metric: 'Warm redirect latency (p95)', unit: 'ms', paired: true,
+    rows: [{ name: 'Before LinkGuard', amount: 53.1 }, { name: 'With LinkGuard', amount: 53.7 }],
+    context: 'The gap was within normal run-to-run variation. Round two medians from three 60-second runs per build, 50 virtual users and three replicas on one laptop. Plain cached links only.',
+    sources: [['Matched load tests', 'blob/cf7bebf50102d034939c735f51900bb7cca176ad/loadtest/results/matched-2026-12-08/README.md']],
+  },
+  {
+    project: 'aura', metric: 'Answers returning the expected source', unit: '%', direction: 'Higher means more expected sources returned',
+    rows: [{ name: 'First version', amount: 46.1 }, { name: 'Later version', amount: 74.5 }],
+    context: 'The expected document appeared in 76 of 165 answerable turns, then 123 of 165. The other 15 turns were no-answer controls. A separate audit checked answer quality.',
+    sources: auraSources,
+  },
+  {
+    project: 'aura', metric: 'Wording similarity across repeated answers', unit: '%', direction: 'Higher means more similar wording',
+    rows: [{ name: 'First version', amount: 80.14 }, { name: 'Later version', amount: 88.26 }],
+    context: 'Mean pairwise token overlap across three answers to each of 60 questions. The later version cleared the approved 85% release cutoff but missed the original 90% goal.',
+    sources: auraSources,
+  },
+  {
+    project: 'sevak', metric: 'Database time for provider ranking', unit: 'ms', paired: true,
+    rows: [{ name: 'Live ranking', amount: 2334 }, { name: 'Stored leaderboard', amount: 8 }],
+    context: 'Same rows on 1,000,010 generated bookings. Median of three PostgreSQL executions after one warm-up. Excludes leaderboard refresh and page load time.',
+    sources: [['Query plans and load tests', 'blob/ecb9e95e0fb26320dd67626de0c353ddbf3462b1/docs/BENCHMARKS.md']],
+  },
+  {
+    project: 'file-transfer', metric: 'Data received under faults', unit: 'MiB', paired: true,
     rows: [{ name: 'Restart', amount: 498.4 }, { name: 'Resume', amount: 24.4 }],
-    context: 'Both clients downloaded the same 24 MB dataset. Each 16 KiB chunk had a 0.2% chance of an injected disconnect.',
+    context: 'Mean of ten loopback runs per method with a 24.2 MiB payload. Each 16 KiB chunk had a 0.2% chance of disconnecting. Resume cut total bytes received, including overhead, by 95.1%.',
+    sources: [['Raw runs (E3)', 'blob/6db3d610df8822ec185db294c934a57c5cdffba8/docs/results/bench_runs.csv']],
+  },
+  {
+    project: 'programming-club', metric: 'Time to store 1,500 accepted submissions', unit: 's',
+    rows: [{ name: 'Per-solve writes', amount: 5.3 }, { name: 'Batched writes', amount: 0.39 }],
+    context: 'Median of five runs with the problem catalog loaded and a simulated Codeforces API. The measurement excludes network time.',
+    sources: [['First sync benchmark', 'blob/c0b042a6a7e9010d80c6d8522176d368fba503b7/README.md#first-sync-benchmark']],
   },
 ]
 
@@ -53,44 +83,54 @@ export function Benchmarks({ slug }: { slug?: string }) {
   const [index, setIndex] = useState(2)
   const [selected, setSelected] = useState(0)
   const cases = slug ? measurements.filter(item => item.project === slug) : measurements
-  const isKosh = slug === 'kosh' || (!slug && selected === 0)
-  const result = cases[slug ? selected : selected - 1]
-  if (!isKosh && !result) return null
-  const source = projects.find(item => item.slug === (isKosh ? 'kosh' : result.project))!
+  const result = cases[selected]
+  if (!result) return null
+  const project = projects.find(p => p.slug === result.project)!
+  const isKosh = result.project === 'kosh'
   const rows = isKosh
-    ? throughput.flatMap(row => row.rates[index] === null ? [] : [{ name: row.name, amount: row.rates[index] * 1000 }])
+    ? throughput.flatMap(row => {
+        const rate = row.rates[index]
+        return rate === null ? [] : [{ name: row.name, amount: rate * 1000 }]
+      })
     : result.rows
-  const maximum = !isKosh && result.unit === '%' ? 100 : Math.max(...rows.map(row => row.amount))
-  const unit = isKosh ? '' : result.unit === '%' ? '%' : ' ' + result.unit
-  const anchor = isKosh ? 'results' : result.anchor
-  const choices = cases.map(item => projects.find(p => p.slug === item.project)!.title + ' · ' + item.metric)
-  if (!slug) choices.unshift('Kosh · Read throughput')
+  const maximum = result.unit === '%' ? 100 : Math.max(...rows.map(row => row.amount))
+  const unit = result.unit === '%' ? '%' : '\u00a0' + result.unit
   return (
     <div className="bench">
-      {choices.length > 1 && (
+      {cases.length > 1 && (
         <select aria-label="Benchmark" value={selected} onChange={event => setSelected(Number(event.target.value))}>
-          {choices.map((text, i) => <option key={text} value={i}>{text}</option>)}
+          {cases.map((item, i) => (
+            <option key={item.metric} value={i}>
+              {!slug && projects.find(p => p.slug === item.project)!.title + ' · '}{item.metric}
+            </option>
+          ))}
         </select>
       )}
       <div className="bench-content">
         <div>
-          <h3>{isKosh ? 'Reads per second' : result.metric}</h3>
-          <p>{isKosh ? 'Peak GET throughput on a WSL2 laptop with 1,600 connections and 16 requests per pipeline. Each bar shows the median of three interleaved rounds.' : result.context}</p>
+          <h3>{result.metric}</h3>
+          <p>{result.context}</p>
           {isKosh && (
             <div className="switches" role="group" aria-label="CPU cores">
               {cores.map((core, i) => <button key={core} aria-pressed={index === i}
                 onClick={() => setIndex(i)}>{core} {core === 1 ? 'core' : 'cores'}</button>)}
             </div>
           )}
-          {source.repo
-            ? <a className="text-link" href={'https://github.com/' + source.repo + '#' + anchor}>{source.title} results <Icon name="arrow" /></a>
-            : <p>From my NSE engine benchmark in a private repository.</p>}
+          <div className="links">
+            {result.sources.map(([label, path]) => (
+              <a key={path} href={'https://github.com/' + project.repo + '/' + path}>{label} <Icon name="arrow" /></a>
+            ))}
+            {!project.repo && <span>Private benchmark · 12 Dec 2026</span>}
+          </div>
         </div>
         <div className="bar-chart" aria-live="polite" aria-atomic="true">
+          <span className="direction">
+            {result.direction ?? (isKosh ? 'Higher is better' : 'Lower is better')}
+          </span>
           {rows.map(({ name, amount }, i) => (
-            <div key={name} className={i === (isKosh ? 0 : 1) ? 'highlight' : ''}>
+            <div key={name} className={result.paired ? 'paired' : i === (isKosh ? 0 : 1) ? 'highlight' : ''}>
               <div>{name}<strong>{amount.toLocaleString('en-US')}{unit}</strong></div>
-              <div className="track"><span style={{ transform: 'scaleX(' + amount / maximum + ')' }} /></div>
+              {!result.paired && <div className="track"><span style={{ transform: 'scaleX(' + amount / maximum + ')' }} /></div>}
             </div>
           ))}
         </div>

@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
           const path = project ? '/projects/' + project.slug + '/' : '/'
           const title = escapeHtml(project ? project.title + ' - ' + profile.name : profile.name)
           const socialTitle = project ? title : title + ' - Software Engineering &amp; Competitive Programming'
-          const description = project ? escapeHtml(project.summary) : template.match(/name="description" content="([^"]+)"/)![1]
+          const description = project?.cover ? escapeHtml(project.description) : template.match(/name="description" content="([^"]+)"/)![1]
           const image = origin + (project?.cover?.day ?? '/portfolio-preview.jpg')
           const tags = [
             `<meta property="og:title" content="${socialTitle}" />`,

@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Folder, Icon } from './Icons'
 import { projects } from './content'
-import type { Project } from './content'
+import { ProjectEvidence, ProjectScreenshot } from './ProjectEvidence'
+import type { Project, Study } from './content'
 import { Benchmarks } from './Benchmarks'
 import './projects.css'
 
 const categories = ['All', 'Systems', 'Backend', 'Databases', 'Applied AI', 'Developer tools']
-const studies = projects.filter(project => project.cover)
+const studies = projects.filter((project): project is Study => !!project.cover)
+const research = projects.find(project => project.placement === 'research')!
 const studySlug = location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]
   ?? new URLSearchParams(location.search).get('project')
 export const study = studies.find(p => p.slug === studySlug)
@@ -16,45 +18,53 @@ export function projectUrl(project: Project) {
 }
 
 function ProjectLinks({ project }: { project: Project }) {
-  if (!project.repo && !project.demo) return null
   return (
-    <div className="links">
-      {project.repo && <a href={'https://github.com/' + project.repo}>View on GitHub <Icon name="arrow" /></a>}
-      {project.demo && <a href={project.demo}>Live demo <Icon name="arrow" /></a>}
-    </div>
+    <>
+      <div className="links">
+        {project.repo
+          ? <a href={'https://github.com/' + project.repo}>View on GitHub <Icon name="arrow" /></a>
+          : <span className="private">{project.slug === 'adamant' ? 'Private team project' : 'Private source'}</span>}
+        {project.demo && <a href={project.demo.url}>{project.demo.label} <Icon name="arrow" /></a>}
+      </div>
+      {project.slug === 'aura' && <small>Choose “Continue as Guest” on the sign-in screen.</small>}
+    </>
   )
 }
 
 function Details({ project }: { project: Project }) {
   return (
     <>
-      <h3>Architecture</h3>
-      <ol className="flow">
-        {project.flow.map(item => <li key={item}>{item}</li>)}
-      </ol>
+      <ProjectEvidence slug={project.slug} />
       {project.sections.map(section => (
         <section key={section.title}>
           <h3>{section.title}</h3>
-          <p>{section.text}</p>
+          <div>
+            <p>{section.text}</p>
+            {section.audit && (
+              <details className="audit">
+                <summary>{section.audit.title}</summary>
+                <p>{section.audit.text}</p>
+                <a className="text-link" href={section.audit.href}>Read the audit <Icon name="arrow" /></a>
+              </details>
+            )}
+            {section.link && <a className="text-link" href={section.link.href}>{section.link.label} <Icon name="arrow" /></a>}
+          </div>
         </section>
       ))}
+      <ProjectScreenshot slug={project.slug} />
       <section>
-        <h3>{project.slug === 'threatlens' ? 'Next step' : project.slug === 'nse' ? 'Where the replay differs' : 'Trade-off'}</h3>
-        <p>{project.tradeoff}</p>
-      </section>
-      <section>
-        <h3>Tools and concepts</h3>
-        <p>{project.tools.join(' · ')}</p>
+        <h3>Core tools</h3>
+        <p>{project.tools.slice(0, 5).join(' · ')}</p>
       </section>
     </>
   )
 }
 
-export function StudyPage({ project, night }: { project: Project; night: boolean }) {
+export function StudyPage({ project, night }: { project: Study; night: boolean }) {
   const next = studies[(studies.indexOf(project) + 1) % studies.length]
   useEffect(() => {
     document.title = project.title + ' - Madhav Thesiya'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', project.summary)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', project.description)
   }, [project])
   return (
     <main id="main" className="study wrap">
@@ -62,17 +72,17 @@ export function StudyPage({ project, night }: { project: Project; night: boolean
       <div className="study-top">
         <div>
           <h1>{project.title}</h1>
-          <p>{project.summary}</p>
+          <p>{project.intro}</p>
           <ProjectLinks project={project} />
         </div>
-        <img src={project.cover?.[night ? 'night' : 'day']} width="884" height="440" fetchPriority="high" alt="" />
+        <img src={project.cover[night ? 'night' : 'day']} width="884" height="440" fetchPriority="high" alt="" />
       </div>
       <section aria-label="Implementation">
         <h2>Engineering decisions</h2>
         <Details project={project} />
       </section>
       <section aria-label="Measurements">
-        <h2>Under the hood</h2>
+        <h2>Measured results</h2>
         <Benchmarks slug={project.slug} />
       </section>
       <a className="next-study" href={projectUrl(next)}>
@@ -111,9 +121,10 @@ function ProjectDialog({ project }: { project: Project }) {
           <h2 id="project-name">{project.title}</h2>
           <button aria-label="Close project" onClick={close}><Icon name="close" /></button>
         </div>
-        <p>{project.summary}</p>
+        <p>{project.intro}</p>
         <ProjectLinks project={project} />
         <Details project={project} />
+        <Benchmarks slug={project.slug} />
       </article>
     </dialog>
   )
@@ -124,13 +135,27 @@ export function Projects({ night }: { night: boolean }) {
   const view = url.searchParams.get('view') === 'list' ? 'list' : 'grid'
   const category = categories.find(key => key === url.searchParams.get('category')) ?? 'All'
   const current = projects.find(project => url.hash === '#project/' + project.slug)
-  const filtered = projects.filter(project => category === 'All' || project.categories.includes(category))
+  const filtered = projects.filter(project => category === 'All'
+    ? project.placement !== 'research'
+    : project.categories.includes(category))
+
+  // Preserve old bookmarks when a dialog becomes a dedicated page.
+  useEffect(() => {
+    if (current?.cover) location.replace(projectUrl(current))
+  }, [current])
 
   useEffect(() => {
     const sync = () => setUrl(new URL(location.href))
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
+
+  function openDialog(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    history.pushState({ fromPortfolio: true }, '', event.currentTarget.hash)
+    setUrl(new URL(location.href))
+  }
 
   function select(key: string, value: string) {
     const next = new URL(location.href)
@@ -160,38 +185,35 @@ export function Projects({ night }: { night: boolean }) {
         </div>
         <div className={`project-layout ${view}`}>
           {filtered.map(project => (
-            <a className={project.cover ? 'project' : 'project compact'} href={projectUrl(project)} key={project.slug}
-              aria-haspopup={project.cover ? undefined : 'dialog'} onClick={event => {
-                if (project.cover || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                event.preventDefault()
-                history.pushState({ fromPortfolio: true }, '', event.currentTarget.hash)
-                setUrl(new URL(location.href))
-              }}>
-              {project.cover && (
+            <a className={project.placement === 'featured' ? 'project' : 'project compact'} href={projectUrl(project)} key={project.slug}
+              aria-haspopup={project.cover ? undefined : 'dialog'} onClick={project.cover ? undefined : openDialog}>
+              {project.placement === 'featured' && (
                 <div className="cover">
                   <img src={project.cover[night ? 'night' : 'day']} width="884" height="440" loading="lazy" alt="" />
                 </div>
               )}
               <div className="project-text">
                 <h3>{project.title} <Icon name="arrow" /></h3>
-                <p>{project.summary}</p>
+                <p>{project.placement === 'research' ? 'Current research in evidence retrieval' : project.summary}</p>
               </div>
             </a>
           ))}
         </div>
-        {current && <ProjectDialog key={current.slug} project={current} />}
+        {current && !current.cover && <ProjectDialog key={current.slug} project={current} />}
       </section>
       <section className="wrap section-block" id="benchmarks">
-        <h2>Under the hood</h2>
+        <h2>Measured results</h2>
         <Benchmarks />
       </section>
       <section className="wrap bio-section" id="building">
         <h2>Currently building</h2>
         <div>
-          <h3>ThreatLens</h3>
-          <p>Can a search system find better evidence by following links between records? My team is comparing graph retrieval with vector search on questions that require several sources.</p>
-          <p>I built data import tools and evaluation metrics. Next, we’ll test both approaches on examples we set aside before building the retrieval pipeline.</p>
-          <div className="links"><a href="https://github.com/Shane07p/ThreatLens">Follow the project <Icon name="arrow" /></a></div>
+          <h3>{research.title}</h3>
+          <p>{research.summary}</p>
+          <div className="links">
+            <a href={projectUrl(research)} aria-haspopup="dialog" onClick={openDialog}>Research details <Icon name="arrow" /></a>
+            <a href={'https://github.com/' + research.repo}>Follow on GitHub <Icon name="arrow" /></a>
+          </div>
         </div>
       </section>
     </>
@@ -205,7 +227,7 @@ const groups = {
   'Systems': ['Linux', 'POSIX sockets', 'epoll', 'Concurrency', 'TCP/IP', 'CMake'],
   'Applied AI': ['LangGraph', 'RAG', 'BM25', 'Pinecone', 'Qdrant'],
   'Frontend': ['React', 'Next.js', 'Tailwind CSS'],
-  'Infrastructure': ['Docker', 'Azure', 'DigitalOcean', 'Nginx', 'GitHub Actions'],
+  'Infrastructure': ['Docker', 'Render', 'Azure', 'DigitalOcean', 'Nginx', 'GitHub Actions'],
   'Observability': ['Prometheus', 'Grafana', 'k6'],
   'Fundamentals': ['Data structures', 'Object-oriented programming', 'Databases', 'Operating systems', 'Networks'],
 }

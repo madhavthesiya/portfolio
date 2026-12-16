@@ -5,7 +5,7 @@ import { platforms } from './Programming'
 import { projectUrl, study } from './Projects'
 
 const sections = [
-  ['home','Home'], ['about','About'], ['projects','Selected projects'], ['benchmarks','Under the hood · Benchmarks'],
+  ['home','Home'], ['about','About'], ['projects','Selected projects'], ['benchmarks','Measured results · Benchmarks'],
   ['building','Currently building'], ['programming','Competitive programming'], ['playground','Binary search'],
   ['practice','Problem-solving activity'],
   ['contest-results','Contest results · ICPC'], ['skills','Technical skills'], ['github','GitHub activity'],
