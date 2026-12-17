@@ -90,6 +90,20 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
         </div>
       </header>
     {!study && <div id="home" className="hero">
+      {night && (
+        <svg width="0" height="0" aria-hidden="true" className="moonlight">
+          <defs>
+            {/* Lift green foliage and warm lights without amplifying blue in the shadows. */}
+            <filter id="moonlight" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+              <feColorMatrix values="
+                1.34 -.06  .19  0 0
+                -.18 1.62 -.04  0 0
+                -.45 -.13 1.30  0 0
+                   0    0    0  1 0" />
+            </filter>
+          </defs>
+        </svg>
+      )}
       <picture>
         <source media="(max-width: 760px)" srcSet={`/art/${scene}-small.webp`} />
         <img className="landscape" width="1942" height="809" alt="" fetchPriority="high"
@@ -118,7 +132,7 @@ function App() {
   function changeTheme() {
     const theme = night ? 'day' : 'night'
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#e2f5ff' : '#121212')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#e2f5ff' : '#15131d')
     setNight(!night)
     try {
       localStorage.setItem('portfolio:theme', theme)

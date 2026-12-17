@@ -1,4 +1,5 @@
 import { memo, useState } from 'react'
+import { DayControls, useDayCursor } from './DayControls'
 import activity from './activity.json'
 import './practice.css'
 
@@ -75,14 +76,11 @@ const Week = memo(function Week({ week, daily, cursor }: {
   )
 })
 
-const moves: Record<string, number> = { ArrowRight: 7, ArrowLeft: -7, ArrowDown: 1, ArrowUp: -1, Home: -365, End: 365 }
-
 function Calendar({ filter }: { filter: Filter }) {
   const [summary] = useState(() => stats(filter))
-  const [cursor, setCursor] = useState(summary.latest)
   const { daily, solved, active, longest, current } = summary
+  const { cursor, setCursor, move, onKeyDown } = useDayCursor(daily.length, summary.latest)
   const selected = Math.floor((offset + cursor) / 7)
-  const move = (step: number) => setCursor(i => Math.max(0, Math.min(i + step, daily.length - 1)))
   const n = daily[cursor]
   const unit = filter === 'tuf' || filter === 'all' ? 'contribution' : 'submission'
   const reading = weekday.format(dates[cursor]) + ', ' + dateFormat.format(dates[cursor]) + ' · ' + n + ' ' + unit + (n === 1 ? '' : 's')
@@ -101,21 +99,10 @@ function Calendar({ filter }: { filter: Filter }) {
         aria-valuetext={[reading, breakdown].filter(Boolean).join('. ')} aria-describedby="practice-help"
         onPointerMove={event => { if (event.pointerType === 'mouse') inspect(event.target) }}
         onClick={event => inspect(event.target)}
-        onKeyDown={event => {
-          if (!Object.hasOwn(moves, event.key)) return
-          event.preventDefault()
-          move(moves[event.key])
-        }}>
+        onKeyDown={onKeyDown}>
         {weeks.map((week, i) => <Week key={i} week={week} daily={daily} cursor={selected === i ? cursor : -1} />)}
       </div>
-      <div className="practice-caption">
-        <div className="practice-reading">
-          <button aria-label="Previous day" disabled={!cursor} onClick={() => move(-1)}>‹</button>
-          <button aria-label="Next day" disabled={cursor === daily.length - 1} onClick={() => move(1)}>›</button>
-          <div><strong>{reading}</strong>{breakdown && <p>{breakdown}</p>}</div>
-        </div>
-        <div className="key" aria-hidden="true">Less {[0,1,2,3,4].map(n => <i key={n} data-level={n} />)} More</div>
-      </div>
+      <DayControls cursor={cursor} length={daily.length} move={move} reading={reading} breakdown={breakdown} />
       <dl className="practice-stats" aria-live="polite" aria-atomic="true">
         <div><dt>Solved · all time</dt><dd>{solved.toLocaleString('en-US')}</dd></div>
         <div><dt>Active days</dt><dd>{active}</dd></div>

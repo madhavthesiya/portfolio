@@ -42,7 +42,7 @@ header { position: fixed; inset: 0 0 auto; z-index: 10; }
   box-shadow: 0 0 0 4px #25b48226;
   margin-left: 4px;
 }
-[data-theme="night"] .availability::before { background: #92cc9c; box-shadow: 0 0 0 4px #92cc9c1c; }
+[data-theme="night"] .availability::before { background: var(--mint); box-shadow: 0 0 0 4px #64eac526; }
 @media (prefers-reduced-motion: no-preference) {
   .cursor { animation: blink 1s steps(2, end) 3; }
   .brand:hover img { transform: translateY(-2px); }
@@ -52,7 +52,8 @@ header { position: fixed; inset: 0 0 auto; z-index: 10; }
 .actions .social { width: 38px; height: 42px; padding: 0; }
 .social + .social { margin-left: -10px; }
 .social:hover { transform: translateY(-3px); }
-[data-theme="night"] .social img { filter: invert(1); }
+[data-theme="night"] .actions .social { background: transparent; }
+[data-theme="night"] .social img { filter: brightness(0) invert(1) drop-shadow(0 1px 3px #170b26); }
 .highlights {
   display: grid;
   grid-template-columns: repeat(4,1fr);
@@ -109,12 +110,14 @@ header { position: fixed; inset: 0 0 auto; z-index: 10; }
   min-height: clamp(400px,33vw,700px);
 }
 [data-theme="night"] #contact {
-  background: var(--surface);
-  --text: #e0ded9;
+  background: var(--sky);
+  --text: #f1ebff;
   --accent: inherit;
 }
+[data-theme="night"] #contact .links a { color: #ffbf8b; }
+[data-theme="night"] .cabin { filter: brightness(1.07); }
 @media (min-width: 761px) {
-  [data-theme="night"] .cabin { mask-image: linear-gradient(to right, transparent 8%, #0002 34%, black 70%); }
+  [data-theme="night"] .cabin { mask-image: linear-gradient(to right, #0003, #0008 35%, black 64%); }
 }
 .cabin { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: 100%; }
 #contact h2 { font-size: clamp(36px,4.2vw,78px); }
@@ -144,6 +147,11 @@ footer { border: none; }
     border-radius: var(--radius); padding: 12px 20px; max-height: calc(100dvh - 90px); overflow-y: auto;
   }
   .bar nav.open { display: grid; justify-items: start; gap: 4px; }
+  [data-theme="night"] .bar nav.open {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 32px #09031599;
+  }
   .bio-section { grid-template-columns: 1fr; gap: 25px; }
   .highlights svg { width: 27px; }
   .highlights span { font-size: 13px; }
@@ -172,6 +180,7 @@ footer { border: none; }
   .highlights strong { font-size: 28px; }
   #contact { display: block; padding: 50px 0 clamp(220px, 60vw, 340px); }
   .cabin { height: clamp(232px, 65vw, 360px); object-fit: cover; object-position: right bottom; mask-image: linear-gradient(transparent,black 38%); }
+  [data-theme="night"] .cabin { mask-image: linear-gradient(transparent, black 18%); }
   .email { gap: 8px; }
   .email a { font-size: clamp(15px,4.6vw,22px); }
 }

@@ -241,7 +241,7 @@ dialog .results-table :is(th,td) { padding: 10px 6px; }
 .tools button[aria-pressed=true]:focus-visible { outline-color: var(--paper); }
 .tools button { color: var(--accent); font-weight: 570; border-radius: 6px; }
 .tools button:hover { text-decoration: underline; }
-[data-theme="night"] .tools button[aria-pressed=false] { color: var(--ink); }
+[data-theme="night"] .tools button[aria-pressed=false] { color: var(--lavender); }
 [data-theme="night"] .tools button[aria-pressed=false]:hover { color: var(--accent); }
 .tools button[aria-pressed=true] { background: var(--accent); color: var(--paper); }
 .matches { position: sticky; top: 92px; border-radius: var(--radius); background: var(--wash); padding: 28px; }

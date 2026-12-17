@@ -17,45 +17,65 @@
 
 :root[data-theme="night"] {
   color-scheme: dark;
-  --ink: #f5f3ed;
-  --text: #c4c2bc;
-  --accent: #f3bf79;
-  --paper: #121212;
-  --sky: var(--paper);
-  --wash: #212120;
-  --line: #353533;
-  --surface: #191918;
-  --selected: #352b20;
-  --muted-bar: #98958f;
-  -webkit-tap-highlight-color: #f3bf792e;
+  --ink: #fffaff;
+  --text: #d1cbdf;
+  --accent: #ffad74;
+  --lavender: #c6acff;
+  --mint: #64eac5;
+  --paper: #15131d;
+  --sky: #180e30;
+  --wash: #2b263c;
+  --line: #40394f;
+  --surface: #201c2c;
+  --muted-bar: #a38bd3;
+  -webkit-tap-highlight-color: #ffad7433;
 }
 
-/* Keep the cabin's warm light for emphasis and let the landscape carry the cool tones. */
-[data-theme="night"] .intro { --text: #e0ded9; }
+/* The sky and forest edges follow the illustration's crop on small screens. */
+[data-theme="night"] .hero { --sky: #180f26; }
+.moonlight { position: absolute; }
+[data-theme="night"] .landscape {
+  z-index: -2;
+  filter: url(#moonlight);
+}
+[data-theme="night"] .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(22deg, #75a94463, transparent 24%),
+    linear-gradient(315deg, #8bc92378, transparent 24%),
+    linear-gradient(157deg, #483754bd, #aa8fb3ab 42%, #a699ae88 58%, transparent 73%);
+  mix-blend-mode: color;
+}
+[data-theme="night"] .intro { --text: #f1ebff; }
 [data-theme="night"] .cursor { background: var(--accent); }
 [data-theme="night"] .theme {
-  color: var(--accent);
-  background: var(--surface);
-  border-color: #625644;
+  color: #ffca76;
+  background: #251d3c;
+  border-color: #927599;
 }
-[data-theme="night"] .theme:hover { background: var(--selected); border-color: var(--accent); }
-[data-theme="night"] .secondary { background: #191918db; border-color: #87837d; }
-[data-theme="night"] .secondary:hover { background: var(--wash); border-color: var(--accent); }
-[data-theme="night"] .brand img { filter: grayscale(1) sepia(.55) brightness(1.4); }
-[data-theme="night"] .landscape {
-  filter: saturate(.5) sepia(.15);
-  mask-image: linear-gradient(to right, transparent, #0003 25%, black 69%), linear-gradient(black 86%, transparent);
-  mask-composite: intersect;
-}
-[data-theme="night"] .platforms button[aria-pressed=true] { background: var(--selected); color: var(--accent); }
-[data-theme="night"] .project-text svg { color: var(--text); }
+[data-theme="night"] .theme:hover { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+[data-theme="night"] .primary { background: var(--accent); }
+[data-theme="night"] .primary:hover { background: #ffcb99; }
+[data-theme="night"] .secondary { background: #251d3cde; border-color: #b69ece; }
+[data-theme="night"] .secondary:hover { background: #392951; border-color: var(--lavender); }
+[data-theme="night"] :is(.jump, .menu-toggle) svg { filter: drop-shadow(0 1px 3px #170b26); }
+[data-theme="night"] header:not(.scrolled) nav a { text-shadow: 0 1px 4px #170b26; }
+[data-theme="night"] .brand img { filter: hue-rotate(38deg) brightness(1.35); }
+[data-theme="night"] :is(.links a, .text-link, .project-text svg) { color: var(--lavender); }
+[data-theme="night"] :is(.links a, .text-link):hover { color: var(--ink); }
+[data-theme="night"] :is(.switches, .views) button[aria-pressed=true] { background: var(--accent); }
 [data-theme="night"] .project:hover svg { color: var(--accent); }
-[data-theme="night"] :is(.cover, .study-top img) { outline: 1px solid #ffffff20; outline-offset: -1px; }
+[data-theme="night"] :is(.cover, .study-top img) { outline: 1px solid #e2ccff38; outline-offset: -1px; }
+[data-theme="night"] :is(.cover img, .study-top img) { filter: brightness(1.12) sepia(.15) saturate(1.24); }
 [data-theme="night"] .project:hover .cover { outline-color: var(--accent); }
 [data-theme="night"] :is(.scrolled, .case-page header, .finder, dialog article, dialog .dialog-header) { background: var(--surface); }
 [data-theme="night"] dialog::backdrop { background: #000a; }
 [data-theme="night"] .finder input { background: transparent; }
-[data-theme="night"] ::selection { background: #634321; color: white; }
+[data-theme="night"] ::selection { background: var(--lavender); color: var(--paper); }
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
@@ -251,6 +271,11 @@ dialog .text-link { margin: 24px 20px 0 0; }
 @media (min-width: 1800px) {
   .landscape { object-fit: cover; object-position: center 68%; }
 }
+@media (min-width: 761px) and (max-width: 1200px) {
+  [data-theme="night"] .landscape {
+    mask-image: linear-gradient(110deg, #0004 20%, #0006 45%, black 61%);
+  }
+}
 @media (max-width: 1100px) {
   :root { --edge: 6vw; }
   .landscape { width: 113%; left: -9%; }
@@ -275,11 +300,14 @@ dialog .text-link { margin: 24px 20px 0 0; }
   .project-text p, .bio-section p { font-size: 16px; }
 }
 @media (max-width: 760px) {
-  [data-theme="night"] .landscape {
-    mask-image: linear-gradient(transparent, black 30%, black 88%, transparent);
+  [data-theme="night"] .landscape { mask-image: linear-gradient(transparent, black 17%); }
+  [data-theme="night"] .hero::before {
+    top: auto;
+    height: var(--landscape-height);
+    mask-image: linear-gradient(transparent, black 32%);
   }
   :root { --edge: 5.6vw; --radius: 14px; }
-  .hero { height: calc(357px + clamp(300px, 70vw, 410px)); }
+  .hero { --landscape-height: clamp(342px, 80vw, 450px); height: calc(357px + clamp(300px, 70vw, 410px)); }
   .bar { height: 74px; z-index: 2; }
   .theme, .menu-toggle { width: 40px; height: 40px; }
   .intro { top: 91px; }
@@ -289,7 +317,7 @@ dialog .text-link { margin: 24px 20px 0 0; }
   .actions a { padding: 0 clamp(9px, 3vw, 19px); border-radius: 10px; }
   .landscape {
     inset: auto 0 0 auto;
-    height: clamp(342px, 80vw, 450px);
+    height: var(--landscape-height);
     width: 100%;
     object-fit: cover;
     object-position: 91% center;

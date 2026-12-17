@@ -1,6 +1,7 @@
 // Keep a public snapshot for static hosting. Refresh sources independently on launch and build.
 import { account } from '../src/github-data.js'
 import { practice } from './practice.mjs'
+import { parseCalendar } from './github-calendar.mjs'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { setTimeout as wait } from 'node:timers/promises'
 
@@ -106,11 +107,7 @@ async function codechef() {
 
 async function calendar() {
   const html = await (await request('https://github.com/users/' + user + '/contributions')).text()
-  const days = Array.from(html.matchAll(/data-date="([\d-]+)"[^>]+data-level="([0-4])"/g),
-    match => ({ day: match[1], level: Number(match[2]) })).sort((a,b) => a.day.localeCompare(b.day))
-  const total = html.match(/([\d,]+)\s+contributions?\s+in the last year/)?.[1]
-  if (days.length < 350 || !total) throw new Error('Incomplete contribution calendar')
-  return { start: days[0].day, levels: days.map(d => d.level).join(''), total: Number(total.replaceAll(',', '')) }
+  return parseCalendar(html)
 }
 
 function warn(key, error) {

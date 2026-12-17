@@ -18,7 +18,7 @@
         if (localStorage.getItem('portfolio:theme') === 'night') {
           scene = 'night'
           document.documentElement.dataset.theme = 'night'
-          document.querySelector('meta[name="theme-color"]').content = '#121212'
+          document.querySelector('meta[name="theme-color"]').content = '#15131d'
         }
       } catch {}
       if (!location.pathname.startsWith('/projects/') && !new URLSearchParams(location.search).has('project')) {
