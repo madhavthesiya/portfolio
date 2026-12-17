@@ -2,14 +2,8 @@ import { useEffect, useState } from 'react'
 import { Icon, Trophy } from './Icons'
 import { Practice } from './Practice'
 import activity from './activity.json'
-import './activity.css'
+import { platforms } from './platforms'
 
-export const platforms = [
-  { key: 'codeforces', name: 'Codeforces', url: 'https://codeforces.com/profile/madhavthesiya' },
-  { key: 'leetcode', name: 'LeetCode', url: 'https://leetcode.com/u/madhavthesiya/' },
-  { key: 'codechef', name: 'CodeChef', url: 'https://www.codechef.com/users/madhav_thesiya' },
-  { key: 'atcoder', name: 'AtCoder', url: 'https://atcoder.jp/users/madhavthesiya' },
-] as const
 type Platform = typeof platforms[number]
 
 const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -78,6 +72,7 @@ export function Programming() {
     const selectLinked = () => {
       const linked = linkedPlatform()
       if (linked) setPlatform(linked)
+      if (location.hash === '#playground') document.getElementById('playground')?.setAttribute('open', '')
     }
     window.addEventListener('hashchange', selectLinked)
     return () => window.removeEventListener('hashchange', selectLinked)

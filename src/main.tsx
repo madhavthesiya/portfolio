@@ -1,16 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import './styles.css'
 import './profile.css'
+import './projects.css'
+import './practice.css'
+import './activity.css'
 import { Icon } from './Icons'
 import { profile } from './content'
-import { Projects, Skills, StudyPage, study } from './Projects'
-import { About, Background, Contact, Gallery, Highlights } from './Profile'
-
-import { Programming } from './Programming'
+import { study } from './routes'
+import { Contact } from './Contact'
 import { QuickJump } from './QuickJump'
-import { GitHub } from './GitHub'
 
 const navigation = [
   ['home', 'Home'], ['about', 'About'], ['projects', 'Projects'],
@@ -29,7 +29,7 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
       setActive(atBottom ? 'contact' : visible?.id ?? 'home')
       setScrolled(scrollY > 35)
     }
-    trackSection()
+    if (location.hash || scrollY > 0) trackSection()
     window.addEventListener('scroll', trackSection, {passive: true})
     window.addEventListener('resize', trackSection)
     return () => {
@@ -126,7 +126,7 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
   )
 }
 
-function App() {
+function App({ Page }: { Page: ComponentType<{ night: boolean }> }) {
   const [night, setNight] = useState(document.documentElement.dataset.theme === 'night')
 
   function changeTheme() {
@@ -151,20 +151,15 @@ function App() {
     <>
       <a href="#main" className="skip">Skip to main content</a>
       <Hero night={night} changeTheme={changeTheme} />
-      {study ? <StudyPage project={study} night={night} /> : <main id="main">
-        <Highlights />
-        <About />
-        <Projects night={night} />
-        <Programming />
-        <Skills />
-        <GitHub />
-        <Background />
-        <Gallery />
-      </main>}
+      <Page night={night} />
       <Contact night={night} />
     </>
   )
 }
 
 if (study) document.body.classList.add('case-page')
-createRoot(document.getElementById('root')!).render(<App />)
+const root = createRoot(document.getElementById('root')!)
+const page = study ? import('./StudyPage') : import('./Home')
+page.then(({ default: Page }) => root.render(<App Page={Page} />), () => {
+  root.render(<p className="wrap" role="alert">Page could not load. <button onClick={() => location.reload()}>Try again</button></p>)
+})

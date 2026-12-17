@@ -1,132 +1,22 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Folder, Icon } from './Icons'
 import { projects } from './content'
-import { ProjectEvidence, ProjectScreenshot } from './ProjectEvidence'
-import type { Project, Study } from './content'
+import { projectUrl } from './routes'
 import { Benchmarks } from './Benchmarks'
-import './projects.css'
+import { useNearViewport } from './useNearViewport'
+import ProjectDialog from './ProjectDialog'
 
 const categories = ['All', 'Systems', 'Backend', 'Databases', 'Applied AI', 'Developer tools']
-const studies = projects.filter((project): project is Study => !!project.cover)
 const research = projects.find(project => project.placement === 'research')!
-const studySlug = location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]
-  ?? new URLSearchParams(location.search).get('project')
-export const study = studies.find(p => p.slug === studySlug)
 
-export function projectUrl(project: Project) {
-  return project.cover ? '/projects/' + project.slug + '/' : '/#project/' + project.slug
-}
-
-function ProjectLinks({ project }: { project: Project }) {
+function Cover({ src, list }: { src: string; list: boolean }) {
+  const { ref, ready } = useNearViewport<HTMLDivElement>(450)
   return (
-    <>
-      <div className="links">
-        {project.repo
-          ? <a href={'https://github.com/' + project.repo}>View on GitHub <Icon name="arrow" /></a>
-          : <span className="private">{project.slug === 'adamant' ? 'Private team project' : 'Private source'}</span>}
-        {project.demo && <a href={project.demo.url}>{project.demo.label} <Icon name="arrow" /></a>}
-      </div>
-      {project.slug === 'aura' && <small>Choose “Continue as Guest” on the sign-in screen.</small>}
-    </>
-  )
-}
-
-function Details({ project }: { project: Project }) {
-  return (
-    <>
-      <ProjectEvidence slug={project.slug} />
-      {project.sections.map(section => (
-        <section key={section.title}>
-          <h3>{section.title}</h3>
-          <div>
-            <p>{section.text}</p>
-            {section.audit && (
-              <details className="audit">
-                <summary>{section.audit.title}</summary>
-                <p>{section.audit.text}</p>
-                <a className="text-link" href={section.audit.href}>Read the audit <Icon name="arrow" /></a>
-              </details>
-            )}
-            {section.link && <a className="text-link" href={section.link.href}>{section.link.label} <Icon name="arrow" /></a>}
-          </div>
-        </section>
-      ))}
-      <ProjectScreenshot slug={project.slug} />
-      <section>
-        <h3>Core tools</h3>
-        <p>{project.tools.slice(0, 5).join(' · ')}</p>
-      </section>
-    </>
-  )
-}
-
-export function StudyPage({ project, night }: { project: Study; night: boolean }) {
-  const next = studies[(studies.indexOf(project) + 1) % studies.length]
-  useEffect(() => {
-    document.title = project.title + ' - Madhav Thesiya'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', project.description)
-  }, [project])
-  return (
-    <main id="main" className="study wrap">
-      <a className="text-link" href="/#projects">← All projects</a>
-      <div className="study-top">
-        <div>
-          <h1>{project.title}</h1>
-          <p>{project.intro}</p>
-          <ProjectLinks project={project} />
-        </div>
-        <img src={project.cover[night ? 'night' : 'day']} width="884" height="440" fetchPriority="high" alt="" />
-      </div>
-      <section aria-label="Implementation">
-        <h2>Engineering decisions</h2>
-        <Details project={project} />
-      </section>
-      <section aria-label="Measurements">
-        <h2>Measured results</h2>
-        <Benchmarks slug={project.slug} />
-      </section>
-      <a className="next-study" href={projectUrl(next)}>
-        <span>Next project</span><strong>{next.title}</strong><Icon name="arrow" />
-      </a>
-    </main>
-  )
-}
-
-function ProjectDialog({ project }: { project: Project }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    const element = dialog.current!
-    const opener = document.activeElement
-    if (opener instanceof HTMLAnchorElement && opener.hash === location.hash) {
-      history.replaceState({ fromPortfolio: true }, '', location.href)
-    }
-    element.showModal()
-    return () => {
-      element.close()
-      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus()
-    }
-  }, [])
-
-  function close() {
-    if (history.state?.fromPortfolio) history.back()
-    else location.replace('#projects')
-  }
-
-  return (
-    <dialog ref={dialog} aria-labelledby="project-name"
-      onCancel={event => { event.preventDefault(); close() }}
-      onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <article>
-        <div className="dialog-header">
-          <h2 id="project-name">{project.title}</h2>
-          <button aria-label="Close project" onClick={close}><Icon name="close" /></button>
-        </div>
-        <p>{project.intro}</p>
-        <ProjectLinks project={project} />
-        <Details project={project} />
-        <Benchmarks slug={project.slug} />
-      </article>
-    </dialog>
+    <div className="cover" ref={ref}>
+      {ready && <img src={src} width="884" height="440" alt="" decoding="async"
+        srcSet={import.meta.env.PROD && list ? `${src.replace('/art/', '/thumbs/')} 221w, ${src} 884w` : undefined}
+        sizes="(max-width: 760px) 27vw, 20vw" />}
+    </div>
   )
 }
 
@@ -188,9 +78,7 @@ export function Projects({ night }: { night: boolean }) {
             <a className={project.placement === 'featured' ? 'project' : 'project compact'} href={projectUrl(project)} key={project.slug}
               aria-haspopup={project.cover ? undefined : 'dialog'} onClick={project.cover ? undefined : openDialog}>
               {project.placement === 'featured' && (
-                <div className="cover">
-                  <img src={project.cover[night ? 'night' : 'day']} width="884" height="440" loading="lazy" alt="" />
-                </div>
+                <Cover src={project.cover[night ? 'night' : 'day']} list={view === 'list'} />
               )}
               <div className="project-text">
                 <h3>{project.title} <Icon name="arrow" /></h3>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons'
 import { projects, profile } from './content'
-import { platforms } from './Programming'
-import { projectUrl, study } from './Projects'
+import { platforms } from './platforms'
+import { projectUrl, study } from './routes'
 
 const sections = [
   ['home','Home'], ['about','About'], ['projects','Selected projects'], ['benchmarks','Measured results · Benchmarks'],
@@ -22,12 +22,15 @@ const items = [
 export function QuickJump() {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
-  const matches = items.filter(item => (item.label + ' ' + item.tags).toLowerCase().includes(query.trim().toLowerCase()))
+  const [open, setOpen] = useState(false)
+  const term = query.trim().toLowerCase()
+  const matches = open ? items.filter(item => (item.label + ' ' + item.tags).toLowerCase().includes(term)) : []
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
         event.preventDefault()
+        setOpen(true)
         dialog.current?.showModal()
       }
     }
@@ -38,10 +41,10 @@ export function QuickJump() {
   return (
     <>
       <button className="jump" aria-label="Search portfolio" aria-haspopup="dialog" title="Search (Ctrl or ⌘ + K)"
-        aria-keyshortcuts="Control+k Meta+k" onClick={() => dialog.current?.showModal()}>
+        aria-keyshortcuts="Control+k Meta+k" onClick={() => { setOpen(true); dialog.current?.showModal() }}>
         <Icon name="search" />
       </button>
-      <dialog ref={dialog} className="finder" aria-label="Search portfolio" onClose={() => setQuery('')}
+      <dialog ref={dialog} className="finder" aria-label="Search portfolio" onClose={() => { setOpen(false); setQuery('') }}
         onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}
         onKeyDown={e => {
           const targets = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('input, a'))
@@ -62,7 +65,7 @@ export function QuickJump() {
             dialog.current?.close()
             if (item.href === '#playground') document.getElementById('playground')?.setAttribute('open', '')
           }}>{item.label} <Icon name="arrow" /></a>)}
-          {!matches.length && <p role="status">No matches. Try a project name or language.</p>}
+          {open && !matches.length && <p role="status">No matches. Try a project name or language.</p>}
         </div>
       </dialog>
     </>

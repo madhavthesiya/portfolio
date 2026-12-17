@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react'
 import { DayControls, useDayCursor } from './DayControls'
+import { useNearViewport } from './useNearViewport'
 import { account } from './github-data.js'
 import activity from './activity.json'
 import { dateLabel } from './Programming'
@@ -20,16 +21,21 @@ const columns = Math.ceil((offset + levels.length) / 7)
 const split = Math.ceil(columns / 2)
 const latest = Math.max(0, levels.search(/[1-4]0*$/))
 // The same five paths are visible through two viewports that stack on narrow screens.
-const paths = ['', '', '', '', '']
-for (let i = 0; i < levels.length; i++) {
-  const day = offset + i
-  const x = Math.floor(day / 7) * 12
-  const y = (day % 7) * 12
-  paths[Number(levels[i])] += `M${x + 1} ${y}h8q1 0 1 1v8q0 1-1 1h-8q-1 0-1-1v-8q0-1 1-1z`
+function buildPaths() {
+  const paths = ['', '', '', '', '']
+  for (let i = 0; i < levels.length; i++) {
+    const day = offset + i
+    const x = Math.floor(day / 7) * 12
+    const y = (day % 7) * 12
+    paths[Number(levels[i])] += `M${x + 1} ${y}h8q1 0 1 1v8q0 1-1 1h-8q-1 0-1-1v-8q0-1 1-1z`
+  }
+  return paths
 }
+
 const featured = projects.filter(p => ['kosh','aura','sevak'].includes(p.slug))
 
-function Calendar() {
+function Calendar({ ready }: { ready: boolean }) {
+  const paths = useMemo(() => ready ? buildPaths() : [], [ready])
   const { cursor, setCursor, move, onKeyDown } = useDayCursor(counts.length, latest)
   const count = counts[cursor]
   const reading = dayLabel.format(dates[cursor]) + ' · ' + count + (count === 1 ? ' contribution' : ' contributions')
@@ -65,7 +71,7 @@ function Calendar() {
               {first === 0 ? <g id="github-days">
                 {paths.map((path, level) => <path key={level} d={path} fill={level ? 'var(--level-' + level + ')' : 'var(--wash)'} />)}
               </g> : <use href="#github-days" />}
-              {column >= first && column < first + width &&
+              {ready && column >= first && column < first + width &&
                 <rect x={column * 12} y={((offset + cursor) % 7) * 12} width="10" height="10" rx="1"
                   fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
             </svg>
@@ -79,29 +85,24 @@ function Calendar() {
 }
 
 export function GitHub() {
-  const section = useRef<HTMLElement>(null)
+  const { ref, ready } = useNearViewport<HTMLElement>(350)
   const [stats, setStats] = useState<Awaited<ReturnType<typeof account>>>(activity.account.values)
   const [date, setDate] = useState(activity.account.date)
   useEffect(() => {
+    if (!ready) return
     const controller = new AbortController()
-    let timeout: number | undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      observer.disconnect()
-      timeout = window.setTimeout(() => controller.abort(), 8000)
-      account(controller.signal).then(data => {
-        setStats(data)
-        setDate(new Date().toISOString())
-      }).catch(() => {
-        // Rate limits and offline visits keep the last successful build snapshot.
-      }).finally(() => clearTimeout(timeout))
-    }, { rootMargin: '350px' })
-    observer.observe(section.current!)
-    return () => { observer.disconnect(); controller.abort(); clearTimeout(timeout) }
-  }, [])
+    const timeout = window.setTimeout(() => controller.abort(), 8000)
+    account(controller.signal).then(data => {
+      setStats(data)
+      setDate(new Date().toISOString())
+    }).catch(() => {
+      // Rate limits and offline visits keep the last successful build snapshot.
+    }).finally(() => clearTimeout(timeout))
+    return () => { controller.abort(); clearTimeout(timeout) }
+  }, [ready])
   const languages = Object.entries(stats.languages).sort(([,a],[,b]) => b - a)
   return (
-    <section className="wrap section-block" id="github" ref={section}>
+    <section className="wrap section-block" id="github" ref={ref}>
       <div className="gh-heading">
         <h2>GitHub activity</h2>
         <a className="text-link" href="https://github.com/madhavthesiya">@madhavthesiya <Icon name="arrow" /></a>
@@ -112,7 +113,7 @@ export function GitHub() {
         <div><strong>{stats.stars}</strong>Stars earned</div>
         <div><strong>{stats.followers}</strong>Followers</div>
       </div>
-      <Calendar />
+      <Calendar ready={ready} />
       <div className="gh-details">
         <div>
           <h3>Primary languages</h3>

@@ -26,6 +26,8 @@
   position: relative;
   padding-top: 23px;
 }
+/* One square sizes all seven equal rows before the interactive cells mount. */
+.practice-week:empty::before { content: ""; aspect-ratio: 1; }
 .practice-week span { position: absolute; top: 0; left: 0; font-size: 13px; color: var(--text); }
 .practice-week i {
   display: block;

@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { DayControls, useDayCursor } from './DayControls'
+import { useNearViewport } from './useNearViewport'
 import activity from './activity.json'
-import './practice.css'
 
 const { date: through, values } = activity.practice
 const sources = {
@@ -76,7 +76,7 @@ const Week = memo(function Week({ week, daily, cursor }: {
   )
 })
 
-function Calendar({ filter }: { filter: Filter }) {
+function Calendar({ filter, ready }: { filter: Filter; ready: boolean }) {
   const [summary] = useState(() => stats(filter))
   const { daily, solved, active, longest, current } = summary
   const { cursor, setCursor, move, onKeyDown } = useDayCursor(daily.length, summary.latest)
@@ -100,7 +100,9 @@ function Calendar({ filter }: { filter: Filter }) {
         onPointerMove={event => { if (event.pointerType === 'mouse') inspect(event.target) }}
         onClick={event => inspect(event.target)}
         onKeyDown={onKeyDown}>
-        {weeks.map((week, i) => <Week key={i} week={week} daily={daily} cursor={selected === i ? cursor : -1} />)}
+        {weeks.map((week, i) => ready
+          ? <Week key={i} week={week} daily={daily} cursor={selected === i ? cursor : -1} />
+          : <div className="practice-week" key={i} />)}
       </div>
       <DayControls cursor={cursor} length={daily.length} move={move} reading={reading} breakdown={breakdown} />
       <dl className="practice-stats" aria-live="polite" aria-atomic="true">
@@ -114,10 +116,11 @@ function Calendar({ filter }: { filter: Filter }) {
 }
 
 export function Practice() {
+  const { ref, ready } = useNearViewport<HTMLElement>(800)
   const [filter, setFilter] = useState<Filter>('all')
   const delayed = keys.filter(key => (filter === 'all' || filter === key) && values[key].date < through)
   return (
-    <section className="practice" id="practice" aria-labelledby="practice-title">
+    <section ref={ref} className="practice" id="practice" aria-labelledby="practice-title">
       <div className="practice-heading">
         <h3 id="practice-title">Problem-solving activity</h3>
         <p>{dateFormat.format(dates[0])} – {dateFormat.format(dates.at(-1))}</p>
@@ -131,7 +134,7 @@ export function Practice() {
         Recent activity may be incomplete. {delayed.map(key =>
           sources[key] + ' through ' + dateFormat.format(new Date(values[key].date))).join(' · ')}.
       </p>}
-      <Calendar key={filter} filter={filter} />
+      <Calendar ready={ready} key={filter} filter={filter} />
       <details className="practice-notes">
         <summary>How this is counted</summary>
         <p>Squares count submissions, including retries, and <a href="https://takeuforward.org/profile/madhavthesiya">TUF</a> contributions. The five shades represent 0, 1, 2–4, 5–9 and 10+ contributions. Codeforces and AtCoder use UTC. Other dates follow each platform’s calendar.</p>

@@ -186,7 +186,7 @@ h2 {
 .project-layout { display: grid; gap: clamp(26px, 2.6vw, 44px); }
 .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .project { display: block; border-radius: var(--radius); }
-.cover { overflow: hidden; border-radius: var(--radius); }
+.cover { aspect-ratio: 884 / 440; overflow: hidden; border-radius: var(--radius); }
 .cover img { width: 100%; height: auto; transition: transform .3s ease-out; }
 .project:hover .cover img { transform: scale(1.015); }
 .project:hover h3 { color: var(--accent); }
