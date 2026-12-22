@@ -373,6 +373,12 @@
         "name": "Codeforces Round 1141 (Div. 2)",
         "rating": 1477,
         "rank": 3912
+      },
+      {
+        "day": "2026-12-22",
+        "name": "Codeforces Round 1142 (Div. 3)",
+        "rating": 1497,
+        "rank": 1313
       }
     ]
   },
@@ -924,12 +930,12 @@
       },
       "recent": [
         {
-          "action": "Pull request",
+          "action": "Pushed code",
           "repo": "Shane07p/ThreatLens",
           "day": "2026-12-22"
         },
         {
-          "action": "Created",
+          "action": "Pushed code",
           "repo": "AURA-Cloud-Web/AURA",
           "day": "2026-12-21"
         }
@@ -1000,7 +1006,7 @@
     "values": {
       "codeforces": {
         "date": "2026-12-22",
-        "solved": 1267,
+        "solved": 1274,
         "days": {
           "2025-12-23": 8,
           "2025-12-24": 1,
@@ -1158,7 +1164,8 @@
           "2026-12-13": 1,
           "2026-12-14": 9,
           "2026-12-15": 6,
-          "2026-12-16": 7
+          "2026-12-16": 7,
+          "2026-12-22": 11
         }
       },
       "leetcode": {
@@ -1409,7 +1416,7 @@
   "codeforcesTitle": {
     "date": "2026-12-22",
     "values": {
-      "rating": 1477,
+      "rating": 1497,
       "name": "Specialist"
     }
   }
