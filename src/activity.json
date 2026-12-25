@@ -379,6 +379,12 @@
         "name": "Codeforces Round 1142 (Div. 3)",
         "rating": 1497,
         "rank": 1313
+      },
+      {
+        "day": "2026-12-24",
+        "name": "Codeforces Round 1143 (Div. 3)",
+        "rating": 1594,
+        "rank": 288
       }
     ]
   },
@@ -446,7 +452,7 @@
     "values": {
       "start": "2025-12-21",
       "levels": "0000010000000000110000000000000000000000000000000000000000000000000000000000110000101000001001011111111011111000100000000001101000000000000101000000000000010100111110101010000110010000001001011111110100001000000000100000000111111111211111000000100000000100011110110221121102300111111000011000000010111001101000021112121001323001121122211011100111231131421123222100111221",
-      "total": 2742,
+      "total": 2752,
       "counts": [
         0,
         0,
@@ -817,7 +823,7 @@
         10,
         57,
         64,
-        3
+        13
       ]
     }
   },
@@ -933,19 +939,19 @@
       },
       "recent": [
         {
-          "action": "Pushed code",
-          "repo": "ProgrammingClub-DAU/website",
-          "day": "2026-12-24"
-        },
-        {
-          "action": "Pushed code",
+          "action": "Pull request",
           "repo": "madhavthesiya/shunyalink",
-          "day": "2026-12-24"
+          "day": "2026-12-25"
         },
         {
-          "action": "Created",
-          "repo": "madhavthesiya/sevak",
-          "day": "2026-12-23"
+          "action": "Pull request",
+          "repo": "madhavthesiya/kosh",
+          "day": "2026-12-25"
+        },
+        {
+          "action": "Pushed code",
+          "repo": "madhavthesiya/nse-matching-replica",
+          "day": "2026-12-24"
         }
       ]
     }
@@ -1418,7 +1424,7 @@
   "codeforcesTitle": {
     "date": "2026-12-25",
     "values": {
-      "rating": 1497,
+      "rating": 1594,
       "name": "Specialist"
     }
   }
