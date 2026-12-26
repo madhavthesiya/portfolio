@@ -385,6 +385,12 @@
         "name": "Codeforces Round 1143 (Div. 3)",
         "rating": 1594,
         "rank": 288
+      },
+      {
+        "day": "2026-12-26",
+        "name": "Codeforces Round 1144 (Div. 2)",
+        "rating": 1680,
+        "rank": 480
       }
     ]
   },
@@ -452,7 +458,7 @@
     "values": {
       "start": "2025-12-21",
       "levels": "00000100000000001100000000000000000000000000000000000000000000000000000000001100001010000010010121111110111110001000000000011010000000000001010000000000000101001111101010100001100100000010010111111101000010000000001000000001111111113211120000001000000001000111201104411421044001111110000110000000101110011010000211221220024240022312433210111001113411414211243322001113414",
-      "total": 2842,
+      "total": 2844,
       "counts": [
         0,
         0,
@@ -823,7 +829,7 @@
         10,
         57,
         64,
-        13,
+        15,
         90
       ]
     }
@@ -927,31 +933,31 @@
     "date": "2026-12-26",
     "values": {
       "followers": 32,
-      "repos": 18,
-      "stars": 12,
+      "repos": 19,
+      "stars": 13,
       "languages": {
         "C": 2,
         "C++": 4,
         "HTML": 3,
         "Python": 2,
         "JavaScript": 1,
-        "TypeScript": 3,
+        "TypeScript": 4,
         "Java": 2
       },
       "recent": [
         {
-          "action": "Pull request",
+          "action": "Pushed code",
+          "repo": "AURA-Cloud-Web/AURA",
+          "day": "2026-12-26"
+        },
+        {
+          "action": "Pushed code",
           "repo": "madhavthesiya/kosh",
           "day": "2026-12-26"
         },
         {
           "action": "Pull request",
-          "repo": "madhavthesiya/nse-matching-replica",
-          "day": "2026-12-26"
-        },
-        {
-          "action": "Pull request",
-          "repo": "AURA-Cloud-Web/AURA",
+          "repo": "ProgrammingClub-DAU/website",
           "day": "2026-12-26"
         }
       ]
@@ -1021,7 +1027,7 @@
     "values": {
       "codeforces": {
         "date": "2026-12-26",
-        "solved": 1283,
+        "solved": 1288,
         "days": {
           "2025-12-27": 4,
           "2025-12-28": 1,
@@ -1179,7 +1185,8 @@
           "2026-12-16": 7,
           "2026-12-22": 11,
           "2026-12-23": 1,
-          "2026-12-24": 11
+          "2026-12-24": 11,
+          "2026-12-26": 7
         }
       },
       "leetcode": {
@@ -1422,8 +1429,8 @@
   "codeforcesTitle": {
     "date": "2026-12-26",
     "values": {
-      "rating": 1594,
-      "name": "Specialist"
+      "rating": 1680,
+      "name": "Expert"
     }
   }
 }
