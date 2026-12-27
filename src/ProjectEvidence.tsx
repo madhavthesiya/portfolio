@@ -127,7 +127,7 @@ export function ProjectEvidence({ slug }: { slug: string }) {
               ['Equity trades', '15,091/15,313', 'Continuous trading up to each stock’s first difference'],
               ['Derivatives', '1,384/1,384', 'Trades in sampled contracts'],
             ]} />
-          <p className="evidence-note">NSE public sample, 10 April 2024. Pre-open and the first 15 minutes of trading.</p>
+          <p className="evidence-note">NSE public sample, 10 April 2024. Pre-open session and the first 12 seconds of trading.</p>
         </>
       )
     case 'shunyalink':
@@ -148,21 +148,31 @@ export function ProjectEvidence({ slug }: { slug: string }) {
       )
     case 'file-transfer':
       return (
-        <ResultsTable caption="Restart → resume, means of 10 runs"
-          columns={['Drop risk', 'Time (s)', 'Goodput (Mbit/s)']}
-          rows={[
-            ['0%', '0.153 → 0.863', '1,404 → 260'],
-            ['0.1%', '6.73 → 3.03', '93 → 76'],
-            ['0.2%', '52.01 → 3.33', '16 → 98'],
-          ]} />
+        <>
+          <ResultsTable caption="Restart → resume, means of 10 runs"
+            columns={['Drop risk', 'Time (s)', 'Goodput (Mbit/s)']}
+            rows={[
+              ['0%', '0.153 → 0.863', '1,404 → 260'],
+              ['0.1%', '6.73 → 3.03', '93 → 76'],
+              ['0.2%', '52.01 → 3.33', '16 → 98'],
+            ]} />
+          <ResultsTable caption="The same speedups on two networks"
+            columns={['Change', 'Localhost', 'Wi-Fi']}
+            rows={[
+              ['Thread per client', '3.18×', '1.21×'],
+              ['Eight sockets', '1.72×', '5.33×'],
+            ]} />
+        </>
       )
-    case 'adamant':
+    case 'sanjeevani':
       return (
         <ResultsTable caption="CI repair decisions"
           columns={['Event', 'Outcome']}
           rows={[
             ['Unchanged commit passes replay', 'Report and stop'],
             ['Patch removes a failing test', 'Reject the candidate'],
+            ['Rerun passes without the patch', 'Wait for human review'],
+            ['Patch undoes a recent commit', 'Wait for human review'],
             ['Base branch changes after testing', 'Wait for human review'],
           ]} />
       )

@@ -107,7 +107,7 @@ export function Background() {
           <section>
             <OrganizationHeading name="Dhirubhai Ambani University" logo="/icons/dau.jpg"
               detail="2024–2028" secondary="Gandhinagar, Gujarat" />
-            <p>B.Tech in Information and Communication Technology at DAU (formerly DA-IICT). CGPA 8.16/10.</p>
+            <p>B.Tech in Information and Communication Technology at DAU (formerly DA-IICT). CGPA 8.04/10.</p>
             <p>Coursework includes data structures and algorithms, databases, computer networks and operating systems.</p>
           </section>
           <section>

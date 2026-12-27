@@ -75,7 +75,7 @@ select {
 }
 .study .bench h3 { margin: 0; }
 /* The evidence should be legible without opening the source repository. */
-.study-top small, .private, .direction, .bench .links span, figcaption, .study p.evidence-note {
+.study-top small, .direction, figcaption, .study p.evidence-note {
   color: var(--text);
   font-size: 15px;
   line-height: 1.5;
@@ -275,7 +275,7 @@ dialog .results-table :is(th,td) { padding: 10px 6px; }
   .bench select { margin-bottom: 24px; font-size: 16px; }
   .bar-chart { font-size: 14px; }
   .bench .switches button { font-size: 13px; padding: 10px 7px; }
-  .bench .switches { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .bench .switches { display: grid; grid-template-columns: repeat(3, 1fr); }
   .bench .switches button { padding-inline: 2px; }
   .study > section:first-of-type p { font-size: 16px; }
 }

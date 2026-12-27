@@ -15,10 +15,9 @@ export function ProjectLinks({ project }: { project: Project }) {
   return (
     <>
       <div className="links">
-        {project.repo
-          ? <a href={'https://github.com/' + project.repo}>View on GitHub <Icon name="arrow" /></a>
-          : <span className="private">{project.slug === 'adamant' ? 'Private team project' : 'Private source'}</span>}
+        <a href={'https://github.com/' + project.repo}>View on GitHub <Icon name="arrow" /></a>
         {project.demo && <a href={project.demo.url}>{project.demo.label} <Icon name="arrow" /></a>}
+        {project.video && <a href={project.video.url}>Watch the {project.video.length} demo <Icon name="arrow" /></a>}
       </div>
       {project.slug === 'aura' && <small>Choose “Continue as Guest” on the sign-in screen.</small>}
     </>

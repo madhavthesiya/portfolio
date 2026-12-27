@@ -24,7 +24,9 @@ export function Projects({ night }: { night: boolean }) {
   const [url, setUrl] = useState(() => new URL(location.href))
   const view = url.searchParams.get('view') === 'list' ? 'list' : 'grid'
   const category = categories.find(key => key === url.searchParams.get('category')) ?? 'All'
-  const current = projects.find(project => url.hash === '#project/' + project.slug)
+  // Adamant is now published as Sanjeevani. Keep its old links working.
+  const hash = url.hash.replace('#project/adamant', '#project/sanjeevani')
+  const current = projects.find(project => hash === '#project/' + project.slug)
   const filtered = projects.filter(project => category === 'All'
     ? project.placement !== 'research'
     : project.categories.includes(category))
@@ -75,16 +77,23 @@ export function Projects({ night }: { night: boolean }) {
         </div>
         <div className={`project-layout ${view}`}>
           {filtered.map(project => (
-            <a className={project.placement === 'featured' ? 'project' : 'project compact'} href={projectUrl(project)} key={project.slug}
-              aria-haspopup={project.cover ? undefined : 'dialog'} onClick={project.cover ? undefined : openDialog}>
+            <article className={project.placement === 'featured' ? 'project' : 'project compact'} key={project.slug}>
               {project.placement === 'featured' && (
                 <Cover src={project.cover[night ? 'night' : 'day']} list={view === 'list'} />
               )}
               <div className="project-text">
-                <h3>{project.title} <Icon name="arrow" /></h3>
-                <p>{project.placement === 'research' ? 'Current research in evidence retrieval' : project.summary}</p>
+                <h3>
+                  <a className="project-link" href={projectUrl(project)} aria-haspopup={project.cover ? undefined : 'dialog'}
+                    onClick={project.cover ? undefined : openDialog}>{project.title} <Icon name="arrow" /></a>
+                </h3>
+                <div>
+                  <p>{project.placement === 'research' ? 'Current research in evidence retrieval' : project.summary}</p>
+                  {project.video && <a className="text-link demo-link" href={project.video.url}>
+                    Watch demo<span className="sr-only"> of {project.title}</span> <Icon name="arrow" />
+                  </a>}
+                </div>
               </div>
-            </a>
+            </article>
           ))}
         </div>
         {current && !current.cover && <ProjectDialog key={current.slug} project={current} />}

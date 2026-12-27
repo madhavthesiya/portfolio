@@ -14,10 +14,12 @@ export function dateLabel(day: string) {
 function RatingChart({ platform }: { platform: Platform }) {
   const { date, values } = activity[platform.key]
   const last = values.length - 1
-  const [index, setIndex] = useState(last)
-  const contest = values[index]
   const ratings = values.map(item => item.rating)
-  const max = Math.ceil(Math.max(...ratings) / 100) * 100
+  const peak = Math.max(...ratings)
+  const start = ratings.indexOf(peak)
+  const [index, setIndex] = useState(start)
+  const contest = values[index]
+  const max = Math.ceil(peak / 100) * 100
   const min = Math.floor(Math.min(...ratings) / 100) * 100
   const x = (i: number) => i / last * 100
   const y = (rating: number) => (max - rating) / (max - min) * 100
@@ -44,7 +46,7 @@ function RatingChart({ platform }: { platform: Platform }) {
             aria-valuetext={contest.name + ', rating ' + contest.rating + rank}
             onChange={e => setIndex(e.target.valueAsNumber)}
             onPointerLeave={e => {
-              if (e.pointerType === 'mouse' && document.activeElement !== e.currentTarget) setIndex(last)
+              if (e.pointerType === 'mouse' && document.activeElement !== e.currentTarget) setIndex(start)
             }}
             onPointerMove={e => {
               if (e.pointerType !== 'mouse') return
@@ -55,7 +57,7 @@ function RatingChart({ platform }: { platform: Platform }) {
       </div>
       <div className="contest">
         <strong>{contest.rating}</strong>
-        <div>{contest.name}<p>{dateLabel(contest.day)}{rank}</p></div>
+        <div>{contest.name}<p>{contest.rating === peak && 'Peak rating · '}{dateLabel(contest.day)}{rank}</p></div>
       </div>
       <p className="small">Drag or use arrow keys · <time dateTime={date}>Updated {dateLabel(date)}</time></p>
     </div>
@@ -92,10 +94,8 @@ export function Programming() {
               history.replaceState(history.state, '', '#' + item.key)
             }}>
               <img width="28" height="28" alt="" loading="lazy" src={'/icons/' + item.key + (item.key === 'atcoder' ? '.png' : '.svg')} />
-              <span>{item.name}<small>Peak {Math.max(...values.map(r => r.rating))}</small></span>
-              <strong><span className="sr-only">Current rating </span>{current}
-                {title.rating === current && <small> {title.name}</small>}
-              </strong>
+              <span>{item.name}<small>Now {current}{title.rating === current && ' · ' + title.name}</small></span>
+              <strong>{Math.max(...values.map(r => r.rating))}<small> Peak</small></strong>
             </button>
           })}
         </div>
