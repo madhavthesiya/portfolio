@@ -1,6 +1,6 @@
 {
   "codeforces": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": [
       {
         "day": "2025-01-12",
@@ -395,7 +395,7 @@
     ]
   },
   "atcoder": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": [
       {
         "day": "2026-02-14",
@@ -835,7 +835,7 @@
     }
   },
   "leetcode": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": [
       {
         "day": "2026-04-05",
@@ -930,7 +930,7 @@
     ]
   },
   "account": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "followers": 32,
       "repos": 19,
@@ -947,24 +947,24 @@
       "recent": [
         {
           "action": "Pushed code",
+          "repo": "madhavthesiya/kosh",
+          "day": "2026-12-26"
+        },
+        {
+          "action": "Created",
           "repo": "AURA-Cloud-Web/AURA",
           "day": "2026-12-26"
         },
         {
           "action": "Pushed code",
-          "repo": "madhavthesiya/kosh",
-          "day": "2026-12-26"
-        },
-        {
-          "action": "Pull request",
-          "repo": "ProgrammingClub-DAU/website",
-          "day": "2026-12-26"
+          "repo": "madhavthesiya/shunyalink",
+          "day": "2026-12-25"
         }
       ]
     }
   },
   "codechef": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": [
       {
         "day": "2026-03-25",
@@ -1023,13 +1023,12 @@
     ]
   },
   "practice": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "codeforces": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "solved": 1288,
         "days": {
-          "2025-12-27": 4,
           "2025-12-28": 1,
           "2025-12-29": 8,
           "2025-12-30": 3,
@@ -1190,10 +1189,9 @@
         }
       },
       "leetcode": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "solved": 421,
         "days": {
-          "2025-12-27": 14,
           "2025-12-28": 9,
           "2025-12-29": 4,
           "2025-12-30": 4,
@@ -1303,7 +1301,7 @@
         }
       },
       "codechef": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "solved": 56,
         "days": {
           "2026-03-25": 7,
@@ -1321,7 +1319,7 @@
         }
       },
       "atcoder": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "solved": 35,
         "days": {
           "2026-02-14": 6,
@@ -1338,10 +1336,9 @@
         }
       },
       "tuf": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "solved": 391,
         "days": {
-          "2025-12-27": 3,
           "2025-12-28": 10,
           "2025-12-29": 4,
           "2025-12-30": 7,
@@ -1406,28 +1403,28 @@
     }
   },
   "atcoderTitle": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "rating": 838,
       "name": "6 Kyu"
     }
   },
   "leetcodeTitle": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "rating": 2051,
       "name": "Knight"
     }
   },
   "codechefTitle": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "rating": 1754,
       "name": "3 stars"
     }
   },
   "codeforcesTitle": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "values": {
       "rating": 1680,
       "name": "Expert"
