@@ -109,7 +109,7 @@ function Calendar({ filter, ready }: { filter: Filter; ready: boolean }) {
         <div><dt>Solved · all time</dt><dd>{solved.toLocaleString('en-US')}</dd></div>
         <div><dt>Active days</dt><dd>{active}</dd></div>
         <div><dt>Longest streak</dt><dd>{longest} <span>{longest === 1 ? 'day' : 'days'}</span></dd></div>
-        <div><dt>Current streak</dt><dd>{current} <span>{current === 1 ? 'day' : 'days'}</span></dd></div>
+        {current > 0 && <div><dt>Current streak</dt><dd>{current} <span>{current === 1 ? 'day' : 'days'}</span></dd></div>}
       </dl>
     </>
   )

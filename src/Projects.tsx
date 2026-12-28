@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Folder, Icon } from './Icons'
+import { Chart, Folder, Icon } from './Icons'
 import { projects } from './content'
 import { projectUrl } from './routes'
-import { Benchmarks } from './Benchmarks'
+import { Results } from './Benchmarks'
 import { useNearViewport } from './useNearViewport'
 import ProjectDialog from './ProjectDialog'
 
@@ -99,8 +99,8 @@ export function Projects({ night }: { night: boolean }) {
         {current && !current.cover && <ProjectDialog key={current.slug} project={current} />}
       </section>
       <section className="wrap section-block" id="benchmarks">
-        <h2>Measured results</h2>
-        <Benchmarks />
+        <h2><Chart />Measured results</h2>
+        <Results />
       </section>
       <section className="wrap bio-section" id="building">
         <h2>Currently building</h2>
@@ -130,7 +130,6 @@ const groups = {
 }
 
 export function Skills() {
-  const [group, setGroup] = useState('All')
   const [skill, setSkill] = useState('PostgreSQL')
   const matches = projects.filter(project => project.tools.includes(skill))
   const related = <div className="matches" aria-live="polite">
@@ -142,17 +141,10 @@ export function Skills() {
   return (
     <section className="wrap section-block" id="skills">
       <h2>Technical skills</h2>
-      <div className="switches categories" role="group" aria-label="Skill category">
-        {['All', ...Object.keys(groups)].map(name => (
-          <button key={name} aria-pressed={group === name} onClick={() => {
-            setGroup(name)
-            if (name !== 'All') setSkill(groups[name as keyof typeof groups][0])
-          }}>{name}</button>
-        ))}
-      </div>
+      <p className="skills-hint">Choose a skill to see the projects that use it.</p>
       <div className="skills-layout">
         <div className="tools">
-          {Object.entries(groups).filter(([name]) => group === 'All' || group === name).map(([name, items]) =>
+          {Object.entries(groups).map(([name, items]) =>
             <div key={name}>
               <strong>{name}</strong>
               <div>{items.map(item => projects.some(p => p.tools.includes(item))

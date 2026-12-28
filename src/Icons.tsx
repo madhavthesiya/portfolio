@@ -34,6 +34,23 @@ export function Folder() {
   )
 }
 
+export function Chart() {
+  return (
+    <svg className="pixel-icon" viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
+      <path fill="#182741" d="M0 10h7v11H0zm8-7h8v18H8zm9 4h7v14h-7z" />
+      <path fill="#ffc848" d="M1 11h5v9H1z"/><path fill="#419cff" d="M9 4h6v16H9z"/><path fill="#ff656b" d="M18 8h5v12h-5z"/>
+    </svg>
+  )
+}
+
+export function PlayMark() {
+  return (
+    <svg viewBox="0 0 12 14" width="15" height="18" aria-hidden="true" shapeRendering="crispEdges" fill="currentColor">
+      <path d="M0 0h2v1h2v1h2v1h2v1h2v1h2v4h-2v1H8v1H6v1H4v1H2v1H0z" />
+    </svg>
+  )
+}
+
 export function Trophy() {
   return (
     <svg className="pixel-icon" aria-hidden="true" viewBox="0 0 20 18" shapeRendering="crispEdges">

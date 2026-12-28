@@ -20,7 +20,7 @@ export function Contact({ night }: { night: boolean }) {
   }
   return (
     <>
-      <section id="contact">
+      <section id="contact" aria-label="Contact">
         <img className="cabin" key={night ? 'night' : 'day'}
           src={night ? '/art/evening.webp' : '/art/daylight.webp'}
           width="1920" height="640" alt="" loading="lazy" />

@@ -89,7 +89,7 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
         </button>
         </div>
       </header>
-    {!study && <div id="home" className="hero">
+    {!study && <section id="home" className="hero" aria-label="Introduction">
       {night && (
         <svg width="0" height="0" aria-hidden="true" className="moonlight">
           <defs>
@@ -121,7 +121,7 @@ function Hero({ night, changeTheme }: { night: boolean; changeTheme: () => void 
           </a>)}
         </div>
       </div>
-    </div>}
+    </section>}
     </>
   )
 }

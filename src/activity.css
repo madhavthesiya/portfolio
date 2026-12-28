@@ -98,7 +98,7 @@ i[data-level="4"] { background: var(--level-4); }
   .platforms img { width: 20px; height: 20px; }
   .platforms strong { margin-left: 0; grid-column: 1/-1; text-align: left; }
   .platforms strong small { display: inline; margin-left: 4px; }
-  .platforms small { font-size: 12px; }
+  .platforms small { font-size: 14px; }
   .platforms button > span { display: contents; }
   .platforms small { grid-column: 1/-1; order: 1; }
   .history-top h3 { font-size: 19px; }

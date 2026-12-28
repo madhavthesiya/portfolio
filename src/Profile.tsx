@@ -1,5 +1,5 @@
 import { profile } from './content'
-import { Icon, Trophy } from './Icons'
+import { Chart, Icon, Trophy } from './Icons'
 import activity from './activity.json'
 
 const [portrait] = Object.values(import.meta.glob<string>('./portrait.{jpg,jpeg,png,webp,avif}', {
@@ -28,10 +28,7 @@ export function Highlights() {
         <span><strong>{solved.toLocaleString('en-US')}</strong>Problems solved</span>
       </a>
       <a href="#codeforces">
-        <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
-          <path fill="#182741" d="M0 10h7v11H0zm8-7h8v18H8zm9 4h7v14h-7z" />
-          <path fill="#ffc848" d="M1 11h5v9H1z"/><path fill="#419cff" d="M9 4h6v16H9z"/><path fill="#ff656b" d="M18 8h5v12h-5z"/>
-        </svg>
+        <Chart />
         <span><strong>{cf}</strong>Codeforces peak</span>
       </a>
       <a href="#leetcode">

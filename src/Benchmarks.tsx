@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { projects } from './content'
 import { Icon } from './Icons'
+import { projectUrl } from './routes'
 
 const cores = [1, 2, 4]
 const throughput = [
@@ -29,6 +30,8 @@ const auraSources: Measurement['sources'] = [
 type Measurement = {
   project: string
   metric: string
+  /** Plain wording for the short list on the home page. */
+  headline?: string
   unit: string
   /** Empty when the visitor picks a core count from the throughput table. */
   rows: { name: string; amount: number }[]
@@ -48,6 +51,7 @@ const measurements: Measurement[] = [
   },
   {
     project: 'kosh', metric: 'GET throughput on one core', unit: 'GET/s',
+    headline: 'Reads per second on one core',
     rows: [{ name: 'Redis 7.0.15', amount: 1126380 }, { name: 'Kosh', amount: 1428061 }],
     direction: 'Higher is better',
     context: 'Median of three rounds on native Linux, with 50 connections and pipeline depth 16. Kosh used 0.79× the CPU time per request. It led in all 24 paired GET and SET runs across two sessions.',
@@ -55,6 +59,7 @@ const measurements: Measurement[] = [
   },
   {
     project: 'nse', metric: 'Engine replay time per event', unit: 'ns',
+    headline: 'Time to process one exchange order event',
     rows: [{ name: 'Original order book', amount: 232.9 }, { name: 'Optimized order book', amount: 105.7 }],
     context: 'Median of five rounds on one pinned virtual CPU. Both builds replayed the 09:15:00 to 09:15:12 burst. Timing covers the matching engine alone and excludes networking.',
     sources: engineTiming,
@@ -91,6 +96,7 @@ const measurements: Measurement[] = [
   },
   {
     project: 'sevak', metric: 'Database time for provider ranking', unit: 'ms', paired: true,
+    headline: 'Ranking providers across a million generated bookings',
     rows: [{ name: 'Live ranking', amount: 2334 }, { name: 'Stored leaderboard', amount: 8 }],
     context: 'Same rows on 1,000,010 generated bookings. Median of three PostgreSQL executions after one warm-up. Excludes leaderboard refresh and page load time.',
     sources: sevakQueries,
@@ -103,6 +109,7 @@ const measurements: Measurement[] = [
   },
   {
     project: 'file-transfer', metric: 'Data received under faults', unit: 'MiB', paired: true,
+    headline: 'Data needed to finish a 24 MiB download that keeps dropping',
     rows: [{ name: 'Restart', amount: 498.4 }, { name: 'Resume', amount: 24.4 }],
     context: 'Mean of ten loopback runs per method with a 24.2 MiB payload. Each 16 KiB chunk had a 0.2% chance of disconnecting. Resume cut total bytes received, including overhead, by 95.1%.',
     sources: [['Raw runs (E3)', 'blob/a18282b9f44639bffef057aec7443a0c3b1213e8/docs/results/bench_runs.csv']],
@@ -115,11 +122,53 @@ const measurements: Measurement[] = [
   },
   {
     project: 'sanjeevani', metric: 'Bad repairs merged automatically', unit: 'of 43', paired: true,
+    headline: 'Scripted bad repairs that still got merged',
     rows: [{ name: 'Sandbox pass only', amount: 43 }, { name: 'With the cause check', amount: 6 }],
     context: 'Scripted repairs that turn a failing build green without a proper fix. The full set has 70 synthetic cases. Of 17 good repairs, 16 still merge.',
     sources: [['Cause check results', 'blob/a4253d2a42e8b6a01a22eef3a1211c9834d3956e/docs/cause-check.md#what-it-changes']],
   },
 ]
+
+function Bars({ rows, unit, paired, highlight }: {
+  rows: Measurement['rows']; unit: string; paired?: boolean; highlight: number
+}) {
+  const maximum = unit === '%' ? 100 : Math.max(...rows.map(row => row.amount))
+  const suffix = unit === '%' ? '%' : '\u00a0' + unit
+  return rows.map(({ name, amount }, i) => (
+    <div key={name} className={paired ? 'paired' : i === highlight ? 'highlight' : ''}>
+      <div>{name}<strong>{amount.toLocaleString('en-US')}{suffix}</strong></div>
+      {!paired && <div className="track"><span style={{ clipPath: 'inset(0 ' + (1 - amount / maximum) * 100 + '% 0 0)' }} /></div>}
+    </div>
+  ))
+}
+
+export function Results() {
+  return (
+    <>
+      <ul className="headline-results">
+        {measurements.filter(item => item.headline).map(item => {
+          const project = projects.find(p => p.slug === item.project)!
+          return (
+            <li key={item.metric}>
+              <div>
+                <h3>{item.headline}</h3>
+                <p>{item.direction ?? 'Lower is better'}</p>
+                <a className="text-link" href={projectUrl(project)} aria-haspopup={project.cover ? undefined : 'dialog'}>
+                  {project.title} <Icon name="arrow" />
+                </a>
+              </div>
+              <div className="bar-chart"><Bars rows={item.rows} unit={item.unit} highlight={1} /></div>
+            </li>
+          )
+        })}
+      </ul>
+      <details className="all-results">
+        <summary>See all {measurements.length} results and how I measured them</summary>
+        <Benchmarks />
+      </details>
+    </>
+  )
+}
 
 export function Benchmarks({ slug }: { slug?: string }) {
   const [index, setIndex] = useState(2)
@@ -135,8 +184,6 @@ export function Benchmarks({ slug }: { slug?: string }) {
         return rate === null ? [] : [{ name: row.name, amount: rate * 1000 }]
       })
     : result.rows
-  const maximum = result.unit === '%' ? 100 : Math.max(...rows.map(row => row.amount))
-  const unit = result.unit === '%' ? '%' : '\u00a0' + result.unit
   return (
     <div className="bench">
       {cases.length > 1 && (
@@ -168,12 +215,7 @@ export function Benchmarks({ slug }: { slug?: string }) {
           <span className="direction">
             {result.direction ?? 'Lower is better'}
           </span>
-          {rows.map(({ name, amount }, i) => (
-            <div key={name} className={result.paired ? 'paired' : i === (byCore ? 0 : 1) ? 'highlight' : ''}>
-              <div>{name}<strong>{amount.toLocaleString('en-US')}{unit}</strong></div>
-              {!result.paired && <div className="track"><span style={{ transform: 'scaleX(' + amount / maximum + ')' }} /></div>}
-            </div>
-          ))}
+          <Bars rows={rows} unit={result.unit} paired={result.paired} highlight={byCore ? 0 : 1} />
         </div>
       </div>
     </div>

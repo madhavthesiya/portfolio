@@ -20,6 +20,7 @@ export type Study = ProjectInfo & {
   placement: 'featured' | 'additional'
   cover: { day: string; night: string }
   description: string
+  role?: string
 }
 
 export type Project = Study | (ProjectInfo & { placement: 'dialog' | 'research'; cover?: never })
@@ -45,6 +46,7 @@ export const profile = {
 export const projects: Project[] = [
   {
     slug: 'kosh',
+    role: 'Solo project',
     categories: ['Systems', 'Databases'],
     tools: ['C++', 'Linux', 'epoll', 'Concurrency', 'TCP/IP', 'Data structures', 'Operating systems', 'Docker', 'GitHub Actions'],
     title: 'Kosh',
@@ -93,6 +95,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'nse',
+    role: 'Solo project',
     categories: ['Systems'],
     tools: ['C++', 'Python', 'Linux', 'CMake', 'UDP multicast', 'TCP/IP', 'Concurrency', 'Data structures', 'Object-oriented programming', 'Networks', 'GitHub Actions'],
     title: 'NSE Matching Engine',
@@ -141,6 +144,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'shunyalink',
+    role: 'Solo project',
     categories: ['Backend', 'Databases'],
     tools: ['Java', 'Spring Boot', 'Redis', 'PostgreSQL', 'Next.js', 'TypeScript', 'Docker', 'GitHub Actions', 'Render', 'k6', 'REST APIs', 'Databases'],
     title: 'ShunyaLink',
@@ -230,6 +234,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'sevak',
+    role: 'Solo project',
     categories: ['Backend', 'Databases'],
     tools: ['Java', 'Spring Boot', 'SQL', 'PostgreSQL', 'JDBC', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Docker', 'GitHub Actions', 'Render', 'k6', 'REST APIs', 'Databases', 'Object-oriented programming'],
     title: 'SEVAK',
