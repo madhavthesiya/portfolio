@@ -10,9 +10,10 @@ const screenshots = {
     caption: 'Owners can check a destination, click history and the last safety review before sharing a link again.',
   },
   sevak: {
-    file: 'sevak-sql', width: 1280, height: 800,
-    alt: 'Booking demo with the pricing query open beside a service selection. The query uses a left join and COALESCE.',
-    caption: 'Open “Show the SQL” to see the statement, techniques and recorded benchmark time for the current screen.',
+    file: 'sevak-agent', width: 1280, height: 800,
+    phone: { file: 'sevak-agent-phone', width: 448, height: 566 },
+    alt: 'Support chat beside a customer’s bookings. Asked in Hinglish to move a fan installation to 3 PM, the agent shows a card with the old and new times, the unchanged price of ₹200 and a “Move booking” button.',
+    caption: 'The customer asks in Hinglish to move a booking to 3 PM. The card shows both times, and nothing changes until the button is pressed.',
   },
   'programming-club': {
     file: 'club-practice', width: 1196, height: 492,
@@ -35,7 +36,10 @@ export function ProjectScreenshot({ slug }: { slug: string }) {
         </figcaption>
       )}
       <a href={src} aria-label={`View full size. ${shot.alt}`}>
-        <img src={src} alt={shot.alt} loading="lazy" width={shot.width} height={shot.height} />
+        <picture>
+          {'phone' in shot && <source media="(max-width: 600px)" srcSet={'/art/' + shot.phone.file + '.webp'} width={shot.phone.width} height={shot.phone.height} />}
+          <img src={src} alt={shot.alt} loading="lazy" width={shot.width} height={shot.height} />
+        </picture>
       </a>
       {slug !== 'aura' && <figcaption>{shot.caption}</figcaption>}
     </figure>

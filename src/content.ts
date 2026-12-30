@@ -1,3 +1,5 @@
+type Link = { label: string; href: string }
+
 type ProjectInfo = {
   slug: string
   title: string
@@ -8,7 +10,7 @@ type ProjectInfo = {
   sections: {
     title: string
     text: string
-    link?: { label: string; href: string }
+    link?: Link | Link[]
     audit?: { title: string; text: string; href: string }
   }[]
   repo: string
@@ -235,15 +237,15 @@ export const projects: Project[] = [
   {
     slug: 'sevak',
     role: 'Solo project',
-    categories: ['Backend', 'Databases'],
-    tools: ['Java', 'Spring Boot', 'SQL', 'PostgreSQL', 'JDBC', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Docker', 'GitHub Actions', 'Render', 'k6', 'REST APIs', 'Databases', 'Object-oriented programming'],
+    categories: ['Backend', 'Databases', 'Applied AI'],
+    tools: ['Java', 'Spring Boot', 'PostgreSQL', 'SQL', 'Python', 'FastAPI', 'JDBC', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Docker', 'GitHub Actions', 'Render', 'k6', 'REST APIs', 'Databases', 'Object-oriented programming'],
     title: 'SEVAK',
     cover: { day: '/art/sevak.webp', night: '/art/sevak-night.webp' },
     repo: 'madhavthesiya/sevak',
     placement: 'additional',
-    summary: 'In this home services marketplace, PostgreSQL rejects double bookings and keeps each user’s data private. I cut the provider ranking query from 2,334 ms to 8 ms on a million generated bookings.',
+    summary: 'In this home services marketplace, PostgreSQL rejects double bookings and keeps each user’s data private. Its AI agent can prepare changes, but only the customer can confirm them. I cut the provider ranking query from 2,334 ms to 8 ms on a million generated bookings.',
     intro: 'Two customers can see the same free slot before either confirms. Which parts of a booking system can afford to show old data?',
-    description: 'How PostgreSQL prevents overlapping bookings and isolates user data in SEVAK, and how a stored leaderboard speeds up rankings on one million generated bookings.',
+    description: 'How PostgreSQL prevents overlapping bookings and isolates user data in SEVAK, and how its AI agent prepares changes that only the customer can confirm.',
     demo: { url: 'https://sevak-tau.vercel.app', label: 'Explore bookings' },
     video: { url: 'https://youtu.be/qXNYFiKca90', length: '71-second' },
     sections: [
@@ -253,13 +255,21 @@ export const projects: Project[] = [
         link: { label: 'Concurrent booking test', href: 'https://github.com/madhavthesiya/sevak/blob/35ea9f6ca05c01fe5d80b279072f7697e003be91/api/src/test/java/com/sevak/api/BookingConcurrencyTest.java' },
       },
       {
+        title: 'An AI agent that can’t act alone',
+        text: 'Customers can ask in English or Hinglish to move, cancel or make a booking. The agent can only prepare the change. It runs when the customer presses the button on a card. I wrote 100 test cases before the prompt and graded them by comparing the database before and after each chat. The agent passed 38 of the 40 cases it had never seen. A version that was only told to ask first skipped asking in 2 of the 17 chats that changed something.',
+        link: [
+          { label: 'Results and failures', href: 'https://github.com/madhavthesiya/sevak/blob/e6c2bf66dcdf6e7e5ff4eac6605bd13b8b858eb1/agent/evals/README.md' },
+          { label: '81-second agent video', href: 'https://youtu.be/zWvF3fI9-Wg' },
+        ],
+      },
+      {
         title: 'A deadlock the tests found',
         text: 'Two overlapping bookings for one provider could wait on each other until PostgreSQL aborted one. Each booking now takes a lock for its provider first. A request that waits longer than two seconds gets a 503, and the customer can retry with the same key without booking twice.',
         link: { label: 'Race tests', href: 'https://github.com/madhavthesiya/sevak/blob/35ea9f6ca05c01fe5d80b279072f7697e003be91/api/src/test/java/com/sevak/api/ApiConcurrencyTest.java' },
       },
       {
         title: 'Keeping each user’s rows private',
-        text: 'The API connects as a database role that must obey row-level security. Policies on 16 tables return only the caller’s rows, even if a query forgets its customer filter. The API refuses to start with a role that could skip them. This adds 0.3 to 0.8 ms to a typical private screen.',
+        text: 'The API connects as a database role that must obey row-level security. Policies on 17 tables return only the caller’s rows, even if a query forgets its customer filter. The API refuses to start with a role that could skip them. This adds 0.3 to 0.8 ms to a typical private screen.',
         link: { label: 'Row-level security decision', href: 'https://github.com/madhavthesiya/sevak/blob/35ea9f6ca05c01fe5d80b279072f7697e003be91/docs/adr/0008-row-level-security.md' },
       },
       {

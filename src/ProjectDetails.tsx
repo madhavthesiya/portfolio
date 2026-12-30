@@ -46,7 +46,9 @@ export function Details({ project }: { project: Project }) {
                 <a className="text-link" href={section.audit.href}>Read the audit <Icon name="arrow" /></a>
               </details>
             )}
-            {section.link && <a className="text-link" href={section.link.href}>{section.link.label} <Icon name="arrow" /></a>}
+            {section.link && [section.link].flat().map(link => (
+              <a className="text-link" key={link.href} href={link.href}>{link.label} <Icon name="arrow" /></a>
+            ))}
           </div>
         </section>
       ))}

@@ -120,7 +120,7 @@ dialog .demo-poster, dialog .demo-player { margin-top: 24px; border-radius: 12px
 .skills-hint { margin-bottom: 20px; }
 .study-top h1 { overflow-wrap: anywhere; }
 .study-top > div, .bench-content > div { min-width: 0; }
-.study section .text-link, dialog section .text-link { margin: 12px 0 0; }
+.study section .text-link, dialog section .text-link { margin: 12px 20px 0 0; }
 .study > .text-link { margin: 0; }
 .study figure, dialog figure { margin: 28px 0; }
 .product-shot img { width: 100%; height: auto; border-radius: 12px; }

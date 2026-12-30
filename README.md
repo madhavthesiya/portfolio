@@ -14,7 +14,7 @@ I build low-latency systems, backends and applied AI tools. The site has case st
 | [NSE Matching Engine](https://madhavthesiya.pages.dev/projects/nse/) | An order matching engine checked against real exchange trades | C++20, UDP multicast |
 | [ShunyaLink](https://madhavthesiya.pages.dev/projects/shunyalink/) | A link shortener that keeps checking links for phishing | Spring Boot, PostgreSQL, Redis |
 | [AURA](https://madhavthesiya.pages.dev/projects/aura/) | A university assistant that cites its sources | LangGraph, Pinecone, FastAPI |
-| [SEVAK](https://madhavthesiya.pages.dev/projects/sevak/) | A home services marketplace that can't double book | Spring Boot, PostgreSQL, React |
+| [SEVAK](https://madhavthesiya.pages.dev/projects/sevak/) | A home services marketplace that can't double book, with an AI agent that can't act alone | Spring Boot, PostgreSQL, React, Python |
 
 The home page also covers Resumable File Transfer, the DAU Programming Club platform, Sanjeevani and my current research.
 
